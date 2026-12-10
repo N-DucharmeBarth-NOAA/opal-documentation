@@ -32,6 +32,8 @@ website:
         menu:
           - text: "'Opakapaka case study"
             href: assets/opakapaka.html
+          - text: "Indian Ocean yellowfin case study"
+            href: assets/io-yft.html
       - text: "Package docs"
         href: https://n-ducharmebarth-noaa.github.io/opal/
       - icon: github
