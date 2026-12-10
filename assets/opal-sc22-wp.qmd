@@ -95,7 +95,7 @@ extra_r_lib_paths <- unique(c(extra_r_lib_paths, default_user_lib))
 extra_r_lib_paths <- extra_r_lib_paths[dir.exists(extra_r_lib_paths)]
 if (length(extra_r_lib_paths)) .libPaths(c(extra_r_lib_paths, .libPaths()))
 
-library(opal)    # pinned to commit 5f4e10fe via renv.lock
+library(opal)    # cached results made with opal 0.0.3 (commit 5f4e10fe); renv.lock now pins 0.2.0
 library(RTMB)
 library(tidyverse)
 library(SparseNUTS)
@@ -466,9 +466,10 @@ paka_hess_eigen_values_re <- eigen(paka_hess_re)$values
 rep_re <- obj_re$report()
 
 ## ---- Bayesian (MCMC) summaries -------------------------------------------
-# The dense-metric NUTS fit is pre-computed and distributed with the package.
+# The dense-metric NUTS fit is pre-computed; the repository keeps the copy
+# distributed with opal 0.0.3 (the same file is in opal 0.2.0's inst/extdata).
 n_chains_mcmc <- 8L
-mcmc_fit <- readRDS(system.file("extdata", "opaka_mcmc_fit.rds", package = "opal"))
+mcmc_fit <- readRDS(file.path(paka_cache_dir, "opaka_mcmc_fit.rds"))
 
 post     <- SparseNUTS::extract_samples(mcmc_fit)
 n_post   <- nrow(post); n_per <- n_post / n_chains_mcmc

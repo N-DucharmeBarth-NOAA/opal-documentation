@@ -52,14 +52,32 @@ This case study is illustrative and is not intended to inform management
 advice.
 
 ::: {.callout-note}
+## opal version
+
+This page uses `opal` 0.2.0 (tag `v0.2.0`, commit `02a0ad2`) and its
+portable assessment object, `opal_obj`. The cached results shown below were
+made by running this page's full build-and-fit code with `opal` 0.2.0 under
+R 4.6.2; the website renders them with R 4.5.2 (the versions recorded with the
+cache are printed in [Assemble and save the cache](#assemble-and-save-the-cache)). The
+[SC22 working paper](sc22.qmd) keeps the results it was submitted
+with, which were made with an earlier development version of `opal` (0.0.3),
+so its numbers can differ slightly from those on this page.
+
+For a review of a saved 'opakapaka fit (fit checks, multiple starts, saving
+and reading), see the package article
+[Review an Opakapaka Fit](https://n-ducharmebarth-noaa.github.io/opal/articles/opakapaka-fit-review.html).
+:::
+
+::: {.callout-note}
 ## Caching
 
 Fitting both models and running `sdreport()` is the expensive part of this
 document. To keep render time low for web/page builds, the fit is **cached**:
 on a cache hit nothing from `opal`/`RTMB` is rebuilt and the document consumes
-only a plain-R results bundle (`paka`). The build-and-fit code below runs only
-when the cache is absent, in which case it regenerates and saves the bundle.
-Delete the cached `.rds` to force a refit.
+only a plain-R results bundle (`paka`) and the two saved `opal_obj` fits. The
+build-and-fit code below runs only when the cache is absent, in which case it
+regenerates and saves them. Delete the `cached/opakapaka-0.2.0/` folder to
+force a refit.
 :::
 
 # Load inputs
@@ -297,6 +315,7 @@ parameters <- list(
   log_h          = as.numeric(opaka_parameters$log_h),
   log_sigma_r    = as.numeric(opaka_parameters$log_sigma_r),
   log_cpue_q     = as.numeric(opaka_parameters$log_cpue_q),
+  cpue_creep     = as.numeric(rep(opaka_parameters$cpue_creep, data$n_index)),
   log_cpue_tau   = rep(log(0.1), data$n_index),
   log_cpue_omega = as.numeric(rep(opaka_parameters$log_cpue_omega, data$n_index)),
   log_lf_tau     = as.numeric(log(rep(0.1, data$n_fishery))),
@@ -331,8 +350,8 @@ evaluate_priors(parameters = parameters, priors = data$priors)
 RTMB's `map` mechanism controls which parameters are estimated versus fixed;
 parameters mapped to `factor(NA)` are held at their initial values. The base
 map estimates `log_B0`, `log_cpue_q`, `rdev_y`, and `init_rdev_a`, while
-steepness, $\sigma_R$, growth, initial F, and selectivity are held at their SS3
-values. Selectivity is freed for the length-composition fleets in the model
+steepness, $\sigma_R$, CPUE creep (zero), growth, initial F, and selectivity
+are held at their SS3 values. Selectivity is freed for the length-composition fleets in the model
 configuration below.
 
 ```{r}
@@ -345,6 +364,7 @@ map_lf_tau <- rep(NA, length(parameters$log_lf_tau))
 map <- list(
   log_h          = factor(NA),
   log_sigma_r    = factor(NA),
+  cpue_creep     = as.factor(rep(NA, data$n_index)),
   log_cpue_tau   = as.factor(rep(NA, data$n_index)),
   log_cpue_omega = as.factor(rep(NA, data$n_index)),
   log_lf_tau     = factor(map_lf_tau),
@@ -404,9 +424,11 @@ map_re$log_sigma_r <- as.factor(1)   # estimate recruitment variability
 
 ## Cache resolution
 
-The cached results bundle is anchored to the document directory when available;
-Quarto's execution directory can vary, so several candidate locations are
-checked. On a cache hit the bundle is loaded and no model is rebuilt.
+The cache is anchored to the document directory when available; Quarto's
+execution directory can vary, so several candidate locations are checked. On a
+cache hit the plain-R results bundle is loaded with `readRDS()` and the two
+fitted assessments with `opal_read()`, which verifies each file's checksum and
+model contract without rebuilding or refitting anything.
 
 ```{r}
 #| label: cache-setup
@@ -415,55 +437,72 @@ checked. On a cache hit the bundle is loaded and no model is rebuilt.
 doc_dir <- tryCatch(dirname(knitr::current_input(dir = TRUE)),
                     error = function(e) ".")
 
-paka_fit_candidates <- c(
-  file.path(doc_dir, "cached", "opakapaka", "opal_lf-re_fit.rds"),
-  file.path(doc_dir, "assets", "cached", "opakapaka", "opal_lf-re_fit.rds"),
-  file.path(getwd(),  "cached", "opakapaka", "opal_lf-re_fit.rds"),
-  file.path(getwd(),  "assets", "cached", "opakapaka", "opal_lf-re_fit.rds")
+cache_name <- file.path("cached", "opakapaka-0.2.0")
+cache_candidates <- c(
+  file.path(doc_dir,  cache_name),
+  file.path(doc_dir,  "assets", cache_name),
+  file.path(getwd(),  cache_name),
+  file.path(getwd(),  "assets", cache_name)
 )
+cache_files <- c(bundle = "paka.rds", fe = "opal_fe_fit.rds", re = "opal_re_fit.rds")
 
-hit_paths     <- paka_fit_candidates[file.exists(paka_fit_candidates)]
-cache_hit     <- length(hit_paths) > 0
-paka_fit_path <- if (cache_hit) hit_paths[1] else paka_fit_candidates[1]
+complete   <- vapply(cache_candidates,
+                     function(d) all(file.exists(file.path(d, cache_files))),
+                     logical(1))
+cache_hit  <- any(complete)
+cache_dir  <- if (cache_hit) cache_candidates[complete][1] else cache_candidates[1]
+cache_path <- setNames(file.path(cache_dir, cache_files), names(cache_files))
 
-if (cache_hit) paka <- readRDS(paka_fit_path)
-cat("Cache", if (cache_hit) "hit" else "miss", "->", paka_fit_path, "\n")
+if (cache_hit) {
+  paka   <- readRDS(cache_path[["bundle"]])
+  fit_fe <- opal_read(cache_path[["fe"]])
+  fit_re <- opal_read(cache_path[["re"]])
+}
+cat("Cache", if (cache_hit) "hit" else "miss", "->", cache_name, "\n")
 ```
 
 ## Fit (cache miss only)
 
-The build, bound, optimisation, and `sdreport` steps below execute **only when
-the cache is absent**. `nlminb` is run several times to ensure convergence; the
-final `fn` call resets `last.par` to the MLE so that `sdreport()` and
-`simulate()` operate at the optimum.
+The build, optimisation, and `sdreport` steps below execute **only when the
+cache is absent**. Each model is created as an `opal_obj` from the data, the
+starting values and the map above, and fitted with `opal_fit()`. `opal_fit()`
+derives the parameter bounds with `get_bounds()` ($\log B_0 \in [0, 22]$,
+$\log q \in [\log 0.001, \log 10]$, recruitment deviations in $[-5, 5]$,
+selectivity parameters in $[-7, 7]$ and, for the random-effects model,
+$\log \sigma_R \in [\log 0.1, \log 2]$), runs `nlminb()` the requested number
+of times, each pass starting where the previous one stopped, and then checks
+the fit (maximum gradient, Hessian and parameter estimability). The
+fixed-effects fit continues from the last pass with up to five Newton steps,
+which use the exact Hessian, stay inside the bounds and never raise the
+objective; Newton steps do not apply to models with random effects.
+
+The random-effects model starts from the fixed-effects estimates. `opal_fit()`
+re-evaluates the objective at the optimum with a freshly built RTMB object,
+whose inner optimisation starts from the random effects found at the model's
+starting point; from the page's original starting values (objective about
+67,000) that inner optimisation fails at the optimum, whereas from the
+fixed-effects estimates it does not, and the optimum is the same. As in the
+package [Quickstart](https://n-ducharmebarth-noaa.github.io/opal/articles/quickstart.html),
+a fit whose maximum gradient is above the default tolerance of 0.001 after
+the optimiser passes is continued with a tighter relative tolerance.
+
+`opal_rtmb()` returns the RTMB objective of a fitted object, so
+`RTMB::sdreport()` can be run at the optimum for standard errors of the
+reported quantities.
 
 ```{r}
 #| label: fe-fit
 #| echo: true
 #| results: hide
 if (!cache_hit) {
-  obj_lf <- MakeADFun(func = cmb(opal_model, data_lf),
-                      parameters = parameters, map = map_lf)
-
-  Lwr_lf <- rep(-Inf, length(obj_lf$par)); Upr_lf <- rep(Inf, length(obj_lf$par))
-  Lwr_lf[grep("log_B0",      names(obj_lf$par))] <- log(1)
-  Upr_lf[grep("log_B0",      names(obj_lf$par))] <- log(exp(22))
-  Lwr_lf[grep("log_cpue_q",  names(obj_lf$par))] <- log(0.001)
-  Upr_lf[grep("log_cpue_q",  names(obj_lf$par))] <- log(10)
-  Lwr_lf[grep("rdev_y",      names(obj_lf$par))] <- -5
-  Upr_lf[grep("rdev_y",      names(obj_lf$par))] <-  5
-  Lwr_lf[grep("init_rdev_a", names(obj_lf$par))] <- -5
-  Upr_lf[grep("init_rdev_a", names(obj_lf$par))] <-  5
-  Lwr_lf[grep("par_sel",     names(obj_lf$par))] <- -7
-  Upr_lf[grep("par_sel",     names(obj_lf$par))] <-  7
-
-  control  <- list(eval.max = 10000, iter.max = 10000)
   start_fe <- Sys.time()
-  opt_lf <- nlminb(obj_lf$par, obj_lf$fn, obj_lf$gr, lower = Lwr_lf, upper = Upr_lf, control = control)
-  opt_lf <- nlminb(opt_lf$par, obj_lf$fn, obj_lf$gr, lower = Lwr_lf, upper = Upr_lf, control = control)
-  opt_lf <- nlminb(opt_lf$par, obj_lf$fn, obj_lf$gr, lower = Lwr_lf, upper = Upr_lf, control = control)
-  invisible(obj_lf$fn(opt_lf$par))
-  sdr_lf     <- RTMB::sdreport(obj_lf)
+  fit_fe <- opal_obj(data_lf, parameters, map_lf,
+                     metadata = list(stock = "'Opakapaka",
+                                     model = "Fixed effects (with LF)"))
+  fit_fe <- opal_fit(fit_fe, n_passes = 3L, newton_steps = 5L)
+  stopifnot(isTRUE(fit_fe$validation$fit$passes))
+  obj_fe <- opal_rtmb(fit_fe, fresh = TRUE)
+  sdr_fe <- RTMB::sdreport(obj_fe, par.fixed = fit_fe$fit$opt$par)
   runtime_fe <- Sys.time() - start_fe
 }
 ```
@@ -472,110 +511,168 @@ if (!cache_hit) {
 #| label: re-fit
 #| echo: true
 #| results: hide
+#| warning: false
 if (!cache_hit) {
-  obj_re <- RTMB::MakeADFun(func = cmb(opal_model, data_lf),
-                            parameters = parameters, map = map_re,
-                            random = c("init_rdev_a", "rdev_y"), silent = TRUE)
-
+  # Hidden warnings (cache miss only): nlminb()'s "NA/NaN function evaluation"
+  # during the first pass and opal_fit()'s "The fit check failed" after the
+  # two passes, before the refinement below; the stopifnot() makes a fit that
+  # still fails its checks stop the render instead of being cached.
   # Only the fixed parameters (log_B0, log_cpue_q, freed par_sel, log_sigma_r)
-  # appear in obj_re$par; the random effects are marginalised.
-  Lwr_re <- rep(-Inf, length(obj_re$par)); Upr_re <- rep(Inf, length(obj_re$par))
-  Lwr_re[grep("log_B0",     names(obj_re$par))] <- log(1)
-  Upr_re[grep("log_B0",     names(obj_re$par))] <- log(exp(22))
-  Lwr_re[grep("log_cpue_q", names(obj_re$par))] <- log(0.001)
-  Upr_re[grep("log_cpue_q", names(obj_re$par))] <- log(10)
-  Lwr_re[grep("par_sel",    names(obj_re$par))] <- -7
-  Upr_re[grep("par_sel",    names(obj_re$par))] <-  7
-
+  # are optimised; the random effects are integrated out (Laplace approximation).
+  # Start from the fixed-effects estimates (fixed parameters and the initial
+  # values of the random effects).
   start_re <- Sys.time()
-  opt_re <- nlminb(obj_re$par, obj_re$fn, obj_re$gr, lower = Lwr_re, upper = Upr_re, control = control)
-  opt_re <- nlminb(opt_re$par, obj_re$fn, obj_re$gr, lower = Lwr_re, upper = Upr_re, control = control)
-  invisible(obj_re$fn(opt_re$par))
-  sdr_re     <- RTMB::sdreport(obj_re)
+  fit_re <- opal_obj(data_lf, fit_fe$fit$parameters, map_re,
+                     random = c("init_rdev_a", "rdev_y"),
+                     metadata = list(stock = "'Opakapaka",
+                                     model = "Random effects (with LF)"))
+  fit_re <- opal_fit(fit_re, n_passes = 2L)
+  # Continue from the stored optimum with a tighter relative tolerance until
+  # the fit checks pass (at most three further passes).
+  for (attempt in seq_len(3L)) {
+    if (isTRUE(fit_re$validation$fit$passes)) break
+    fit_re <- opal_fit(fit_re, n_passes = 1L,
+                       control = list(eval.max = 10000L, iter.max = 10000L,
+                                      rel.tol = 1e-10))
+  }
+  stopifnot(isTRUE(fit_re$validation$fit$passes))
+  obj_re <- opal_rtmb(fit_re, fresh = TRUE)
+  sdr_re <- RTMB::sdreport(obj_re, par.fixed = fit_re$fit$opt$par)
   runtime_re <- Sys.time() - start_re
 }
 ```
 
 ## Assemble and save the cache
 
-On a cache miss, the fitted models are simulated from and summarised into the
-plain-R `paka` bundle, which is then written to disk. Live `MakeADFun` objects
-are **not** stored: they hold external pointers to compiled AD tapes that do not
-round-trip through `saveRDS()`/`readRDS()` across sessions. Only plain-R
-results (the `sdreport` objects, `report()` lists, simulated CPUE draws, and
-convergence scalars) are cached.
+On a cache miss, the fitted fixed-effects model is simulated from, and the
+results are summarised into the plain-R `paka` bundle. The fitted assessments
+are saved with `opal_save()`: an `opal_obj` holds only ordinary R data (the
+inputs, the optimum and the fit checks), so it can be read back in another
+session with `opal_read()`, and its RTMB objective is rebuilt only when
+needed. The `sdreport` objects and the simulated CPUE draws are not part of
+an `opal_obj` and are kept in the bundle, together with the versions used.
 
 ```{r}
 #| label: cache-save
 #| echo: true
 #| message: false
 if (!cache_hit) {
-  invisible(obj_lf$fn(opt_lf$par))
+  invisible(obj_fe$fn(fit_fe$fit$opt$par))
   set.seed(124)
-  sims_cpue <- replicate(500, obj_lf$simulate()$cpue_log_obs)   # [obs x draws]
+  sims_cpue <- replicate(500, obj_fe$simulate()$cpue_log_obs)   # [obs x draws]
+
+  opal_sha <- packageDescription("opal")$RemoteSha
+  if (is.null(opal_sha) || !nzchar(opal_sha)) opal_sha <- Sys.getenv("OPAL_SHA", NA)
 
   paka <- list(
-    par         = opt_lf$par,
-    par_re      = opt_re$par,
-    pdh         = isTRUE(sdr_lf$pdHess),
+    pdh         = isTRUE(sdr_fe$pdHess),
     pdh_re      = isTRUE(sdr_re$pdHess),
-    mgc_sci     = formatC(max(abs(obj_lf$gr(opt_lf$par))), format = "e", digits = 2),
-    mgc_sci_re  = formatC(max(abs(obj_re$gr(opt_re$par))), format = "e", digits = 2),
     runtime     = runtime_fe,
     runtime_re  = runtime_re,
-    report      = obj_lf$report(),
-    report_re   = obj_re$report(),
-    sdreport    = sdr_lf,
+    report      = opal_report(fit_fe),
+    report_re   = opal_report(fit_re),
+    sdreport    = sdr_fe,
     sdreport_re = sdr_re,
     sims_cpue   = sims_cpue,
-    ssb         = data.frame(
-      year     = calendar_years,
-      estimate = obj_lf$report()$spawning_biomass_y[seq_along(calendar_years)]
+    session     = list(
+      opal     = as.character(packageVersion("opal")),
+      opal_sha = opal_sha,
+      RTMB     = as.character(packageVersion("RTMB")),
+      TMB      = as.character(packageVersion("TMB")),
+      R        = R.version.string,
+      platform = R.version$platform,
+      date     = format(Sys.Date())
     )
   )
 
-  dir.create(dirname(paka_fit_path), recursive = TRUE, showWarnings = FALSE)
-  saveRDS(paka, paka_fit_path)
+  dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+  saveRDS(paka, cache_path[["bundle"]])
+  opal_save(fit_fe, cache_path[["fe"]], overwrite = TRUE)
+  opal_save(fit_re, cache_path[["re"]], overwrite = TRUE)
 }
+```
+
+The versions that made the cached results, and the versions rendering this
+page:
+
+```{r}
+#| label: tbl-versions
+#| tbl-cap: "Versions that made the cached results and versions rendering this page."
+#| echo: true
+data.frame(
+  `Cached results` = c(paste0(paka$session$opal, " (", substr(paka$session$opal_sha, 1, 7), ")"),
+                       paka$session$RTMB, paka$session$TMB, paka$session$R,
+                       paka$session$date),
+  `This render`    = c(as.character(packageVersion("opal")),
+                       as.character(packageVersion("RTMB")),
+                       as.character(packageVersion("TMB")),
+                       R.version.string, format(Sys.Date())),
+  row.names = c("opal", "RTMB", "TMB", "R", "Date"),
+  check.names = FALSE
+) |>
+  knitr::kable()
 ```
 
 ## Convergence
 
-Both models converged without issues detected in the gradient or Hessian, and
-all parameters --- including `log_sigma_r` in the random-effects model --- were
-identifiable according to `check_estimability()` at fit time. Standard-error
-calculations completed quickly for both, and substantially faster than the
-reference SS3 fit (~6 minutes), though the random-effects model was slower than
-its fixed-effects counterpart.
+Both models converged. `opal_fit()`'s checks passed for both fits
+(optimiser convergence, maximum gradient below 0.001, positive-definite
+Hessian, parameters inside their bounds, finite non-negative numbers at age,
+and the biological checks of `opal_diagnose()`). The estimability check that
+`opal_fit()` also runs, and stores in `fit$fit$estimability` separately from
+the checks above, found all parameters estimable, including `log_sigma_r` in
+the random-effects model, and `sdreport()` found a positive-definite
+Hessian.
+Fitting and standard-error calculations took about
+`r round(as.numeric(paka$runtime, units = "secs"))` seconds for the
+fixed-effects model and about
+`r round(as.numeric(paka$runtime_re, units = "mins"), 1)` minutes for the
+random-effects model on the machine that made the cache, both faster than the
+reference SS3 fit (~6 minutes). The table reads the checks and the optimum
+from the saved `opal_obj` fits (`fit$validation$fit`, `fit$fit$estimability`
+and `fit$fit$opt`).
 
 ```{r}
 #| label: tbl-convergence
+#| tbl-cap: "Convergence and fit checks of the fixed-effects (opal) and random-effects (opal (RE)) models, read from the saved `opal_obj` fits and the cached `sdreport()` results."
 #| echo: true
 #| message: false
 n_random <- length(parameters$init_rdev_a) + length(parameters$rdev_y)
+par_fe   <- fit_fe$fit$opt$par
+par_re   <- fit_re$fit$opt$par
+fmt_grad <- function(x) formatC(x, format = "e", digits = 2)
 
 conv_tbl <- data.frame(
-  Metric = c("Positive-definite Hessian",
+  Metric = c("opal_fit() checks passed",
+             "All parameters estimable",
+             "Positive-definite Hessian",
              "Max |gradient|",
+             "Objective",
              "Runtime (seconds)",
              "N parameters (fixed)",
              "N parameters (random)",
              "sigma_R"),
   opal = c(
+    as.character(isTRUE(fit_fe$validation$fit$passes)),
+    as.character(identical(fit_fe$fit$estimability$status, "estimable")),
     as.character(paka$pdh),
-    paka$mgc_sci,
+    fmt_grad(fit_fe$validation$fit$metrics$max_gradient),
+    round(fit_fe$fit$opt$objective, 3),
     round(as.numeric(paka$runtime, units = "secs"), 1),
-    length(paka$par),
+    length(par_fe),
     0L,
     paste0(round(exp(as.numeric(parameters$log_sigma_r)), 2), " (fixed)")
   ),
   opal_re = c(
+    as.character(isTRUE(fit_re$validation$fit$passes)),
+    as.character(identical(fit_re$fit$estimability$status, "estimable")),
     as.character(paka$pdh_re),
-    paka$mgc_sci_re,
+    fmt_grad(fit_re$validation$fit$metrics$max_gradient),
+    round(fit_re$fit$opt$objective, 3),
     round(as.numeric(paka$runtime_re, units = "secs"), 1),
-    length(paka$par_re),
+    length(par_re),
     n_random,
-    round(exp(unname(paka$par_re["log_sigma_r"])), 2)
+    round(exp(unname(par_re["log_sigma_r"])), 2)
   ),
   stringsAsFactors = FALSE
 )
@@ -791,8 +888,14 @@ p_traj + p_dens + p_pit + plot_annotation(tag_levels = "A")
 
 This vignette covers configuration, fitting, cross-platform benchmarking, and
 posterior-predictive checking for the fixed- and random-effects `opal (with LF)`
-models. The projection and Bayesian (MCMC) workflows built on the fitted
-fixed-effects model --- constant-catch projection with MVN and MCMC uncertainty
-propagation --- are carried forward in
-`vignette("projections_opakapaka")`, which reuses the same model as its
-starting point.
+models. The package documentation carries the 'opakapaka model further:
+
+- [Review an Opakapaka Fit](https://n-ducharmebarth-noaa.github.io/opal/articles/opakapaka-fit-review.html)
+  reads a saved fixed-effects fit, refreshes its checks, runs it from several
+  starts with `opal_multistart()` and saves it again;
+- the [Quickstart](https://n-ducharmebarth-noaa.github.io/opal/articles/quickstart.html)
+  and [projection guide](https://n-ducharmebarth-noaa.github.io/opal/articles/projections.html)
+  build the same fixed-effects model with `opaka_quickstart_inputs()` and
+  carry it into Bayesian (MCMC) estimation and constant-catch projections; and
+- the [assessment-tools guide](https://n-ducharmebarth-noaa.github.io/opal/articles/assessment-tools.html)
+  shows OSA residuals, posterior summaries, profiles and reference points.
