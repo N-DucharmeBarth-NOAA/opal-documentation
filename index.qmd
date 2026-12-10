@@ -31,6 +31,11 @@ listing:
           description: >
             Vignette which configures, fits, and cross-platform benchmarks an `opal` stock assessment model for 'opakapaka.
           display-order: 3
+        - path: assets/io-yft.html
+          title: "Indian Ocean yellowfin case study"
+          description: >
+            Vignette which compares an `opal` model of simulated Indian Ocean yellowfin tuna with Stock Synthesis and the operating-model truth.
+          display-order: 4
     sort: "display-order"
 
 header-includes: >
@@ -78,6 +83,8 @@ resources:
 ::: {.callout-note}
 ## Development status
 opal is under active development. The case studies presented here are illustrative and are **not** intended to inform management advice.
+
+The site's vignettes render with opal 0.2.0; each page states which opal version made its stored results.
 :::
 
 ## Quick links {#resources}

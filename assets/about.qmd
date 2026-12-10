@@ -6,7 +6,7 @@ title: "About opal"
 
 - opal  — the open population assessment library —  is an open-source, modular R package for fisheries stock assessment
 - Built on `RTMB` for rapid prototyping, automatic differentiation, optimization, and random-effects estimation; it also supports Bayesian inference.
-- Focused on diagnostics: estimability checks, one-step-ahead residuals, and simulation-based model checking.
+- Focused on diagnostics: estimability checks, and one-step-ahead residuals.
 - Developed under [WCPFC Project 123]{.navy} within the Pacific region, for the Pacific, and on a timeline that meets the needs of the WCPFC.
 
 ## What opal does
@@ -14,9 +14,10 @@ title: "About opal"
 - Estimates age-structured population dynamics with length-based processes.
 - Fits to CPUE, length-composition, and weight-composition data, with demographics specified on an age or length basis.
 - Supports log-normal CPUE and multinomial, Dirichlet, and Dirichlet-multinomial composition likelihoods.
-- Estimates parameters by gradient-based optimization (`nlminb`), with random effects via the Laplace approximation and Bayesian inference through `SparseNUTS`.
-- Includes built-in diagnostics: estimability checks, parameter-correlation summaries, one-step-ahead residuals, and with the capability for simulation self-tests.
-- Catch-based projections and MCMC-based uncertainty quantification are in active development.
+- Estimates parameters by gradient-based optimization (`nlminb`), with random effects via the Laplace approximation, optional phased estimation (`opal_obj(phases = )`, `opal_phases()`), and Bayesian inference through `SparseNUTS` (`opal_mcmc()`).
+- Explores the fit with jittered starts and multistart fits that find distinct minima (`opal_jitter()`, `opal_multistart()`), likelihood profiles (`opal_profile()`), scenario grids (`opal_grid()`) and side-by-side comparisons of fits (`opal_compare()`).
+- Stores a fit as a portable, checked assessment object (`opal_obj`; `opal_save()`, `opal_read()`) with its diagnostics: estimability and convergence checks (`opal_check()`), optimisation records, parameter-correlation summaries, and one-step-ahead residuals (`opal_osa()`).
+- Projects a saved assessment forward from the fitted estimates or from posterior draws (`opal_project()`) and calculates deterministic equilibrium MSY reference points (`opal_msy()`); future recruitment, selectivity and catch are explicit inputs.
 
 ## Design
 
@@ -30,7 +31,9 @@ opal is under active development. Any described case studies are illustrative an
 
 ## Learn more
 
-- [SC22 working paper](assets/opal-sc22-wp.html) --- model description and two case studies
+- [SC22 working paper](opal-sc22-wp.html) --- model description and two case studies
+- ['Opakapaka case study](opakapaka.html) --- an `opal` model of a Hawaiian deepwater snapper, benchmarked against Stock Synthesis
+- [Indian Ocean yellowfin case study](io-yft.html) --- an `opal` model of simulated Indian Ocean yellowfin tuna, compared with Stock Synthesis and the simulated truth
 - [opal package documentation](https://n-ducharmebarth-noaa.github.io/opal/) --- function reference and vignettes
 - [opal on GitHub](https://github.com/N-DucharmeBarth-NOAA/opal)
 
