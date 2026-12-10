@@ -84,7 +84,7 @@ resources:
 ## Development status
 opal is under active development. The case studies presented here are illustrative and are **not** intended to inform management advice.
 
-Case studies use opal 0.2.0.
+The site's vignettes render with opal 0.2.0; each page states which opal version made its stored results.
 :::
 
 ## Quick links {#resources}

@@ -73,14 +73,14 @@ advice. The data are simulated.
 ::: {.callout-note}
 ## opal version
 
-This page uses `opal` 0.2.0 (tag `v0.2.0`, commit `02a0ad2`). It runs no
-fits when the site is built: the data, the SS3 and operating-model results,
-the stored `opal` fit and the tables behind the figures all ship with the
-package (`data(io_yft_data)`, `inst/extdata/io_yft_*.rds`) and are read from
-the installed `opal`. The stored fits were made with `opal` 0.2.0 under
-R 4.6.2 by the package's `data-raw/` scripts; this site renders them with the
-R and `opal` versions printed under [Versions](#versions). Code shown with
-`eval: false` is the code that made the stored fit and is not run here.
+This page is rendered with `opal` 0.2.0 (tag `v0.2.0`, commit `02a0ad2`). It
+runs no fits when the site is built: the data, the SS3 and operating-model
+results, the stored `opal` fit and the tables behind the figures all ship
+with the package (`data(io_yft_data)`, `inst/extdata/io_yft_*.rds`) and are
+read from the installed `opal`. The stored results bundled with `opal` 0.2.0
+were made by the package's `data-raw/` scripts with the `opal` version printed
+under [Versions](#versions) (0.1.5). Code shown with `eval: false` is the code
+that made the stored fit and is not run here.
 :::
 
 # Overview
