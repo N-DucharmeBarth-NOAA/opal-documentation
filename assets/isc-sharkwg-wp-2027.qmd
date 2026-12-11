@@ -1,0 +1,200 @@
+---
+bibliography: isc-sharkwg-wp-2027/references.bib
+csl: isc-sharkwg-wp-2027/fisheries-research.csl
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    template-partials:
+      - isc-sharkwg-wp-2027/doc-class.tex
+      - isc-sharkwg-wp-2027/before-title.tex
+      - isc-sharkwg-wp-2027/before-body.tex
+  docx:
+    reference-doc: isc-sharkwg-wp-2027/custom-reference-doc.docx
+    title: Parallel development of an opal model for the 2027 ISC North Pacific blue shark stock assessment
+    subtitle: ISC/27/SHARKWG-01/XX
+    author: Nicholas D. Ducharme-Barth and Felipe Carvalho
+    toc: true
+    number-sections: true
+    colorlinks: true
+  html:
+    title: Parallel development of an opal model for the 2027 ISC North Pacific blue shark stock assessment
+    subtitle: ISC/27/SHARKWG-01/XX
+    author: Nicholas D. Ducharme-Barth and Felipe Carvalho
+    toc: true
+    number-sections: true
+    colorlinks: true
+    embed-resources: true
+---
+
+{{< pagebreak >}}
+
+# Abstract {.unnumbered}
+
+opal, the open population assessment library, is an open-source R package for age-structured integrated stock assessment, developed under WCPFC Project 123. This paper introduces to the ISC Shark Working Group (SHARKWG) the development of an opal model in parallel with the Stock Synthesis (SS3) model for the 2027 stock assessment of North Pacific blue shark *Prionace glauca*. It summarises what opal is, the support recorded for its development in WCPFC outcome documents, and where its development stands: version 0.2.0 has been released, and the first development milestone, the configuration contract and a new interface, is due in February 2027. As a first test, the most heavily weighted model of the 2022 assessment (S6_base) was bridged within SS3 to a single-sex model and converted to opal. The conversion reproduces the shared inputs exactly. With SS3's parameter values, opal's spawning output is up to 17% above SS3's, mainly because opal removes catch at the start of the year. When fitted with the length compositions predicted from start-of-year lengths, opal's estimate of stock scale runs to the upper bound of its search range; it is close to SS3's when the compositions are predicted with SS3's mid-year lengths or left out. opal cannot yet model two sexes, continuous catch, observations within the year or time-varying selectivity. The development plan adds these before a frozen release for the assessment meeting in late April 2027, and will adapt to the requirements identified as the 2027 SS3 model is developed. opal results are for software evaluation and are not intended to inform management advice.
+
+# Introduction {#sec-introduction}
+
+The North Pacific stock of blue shark *Prionace glauca* was last assessed by the ISC SHARKWG in 2022 with Stock Synthesis [SS3 3.30.19; @methot_stock_2013]. Stock status came from an ensemble of three SS3 models, of which the most heavily weighted (50%) was S6_base [@isc_stock_2022]. The next assessment is scheduled for 2027.
+
+This paper introduces the idea of developing an opal model in parallel with the SS3 model for the 2027 assessment. It describes what opal is and the support for its development (this section), where its development stands and how the 2022 assessment was bridged to opal (@sec-methods), how far opal reproduces that bridge (@sec-results), and what opal cannot yet do and the plan to the assessment meeting (@sec-discussion). The 2027 SS3 model has not yet been specified. The opal model's development will adapt to closely match the requirements identified during the development of the 2027 SS3 model.
+
+## What opal is
+
+opal, the **o**pen **p**opulation **a**ssessment **l**ibrary, is an open-source, modular R package for fisheries stock assessment [@webber_opal_2026]. It is built on RTMB [@kristensen_rtmb_2023; @kristensen_tmb_2016], which provides automatic differentiation of the objective function, gradient-based optimisation and the Laplace approximation for random effects. The full model is written in R, so it can be read, modified and extended without working in C++. opal builds on the `sbt` package developed for the CCSBT southern bluefin tuna assessment [@webber_sbt_2026], and draws on design elements from SS3, MULTIFAN-CL, WHAM, SPoRC and CASAL2.
+
+opal is being developed under WCPFC Project 123 as a candidate next-generation platform for WCPFC tuna, billfish and shark assessments [@opal_design_2026]. Its design aims are to replicate the structure of current SS3 and MULTIFAN-CL assessments, using its own mechanisms rather than copying either, and to add random effects and state-space estimation, Bayesian inference, and a single consistent way to express time and population structure [@opal_design_2026]. opal was introduced to the WCPFC Scientific Committee at its twenty-second regular session [SC22; @ducharme-barth_opal_2026].
+
+opal outputs, including the blue shark comparison described here, are for software evaluation. They are not intended to inform management advice [@opal_design_2026].
+
+## Support and funding
+
+The following paragraphs of WCPFC outcome documents concern the development of opal and Project 123. They are quoted without change.
+
+SC22 outcomes document, paragraph 16 [@wcpfc_sc22_outcomes_2026]:
+
+> SC22 recognizes that the scale of this strategic project requires dedicated multi-year funding beyond what can reasonably be accommodated within the existing SC science project budget, and recommended that WCPFC, IATTC, SPC, and interested CCMs work collaboratively to identify financial, external and in-kind support, including through CCM governments and relevant agencies, with the aim of developing a coordinated funding approach for consideration at WCPFC23. SC22 further recognizes Project 123 would be applicable for science providers to address needs common to all tuna RFMOs.
+
+First Special Session of the Scientific Committee (SSSC01) outcomes document, paragraphs 23 and 24 [@wcpfc_sssc01_outcomes_2026]:
+
+> 23\. SSSC01 welcomed the in-kind support and associated voluntary contribution from the United States to continue work on the development of opal, as part of the associated work on project 123, and recommended further intersessional discussion and report out to SC23. SSSC01 noted that interested CCMs may make voluntary contributions toward the full scope of the work described in WP07, without prejudice to the future governance of project 123.
+>
+> 24\. SSSC01 recommended that SPC develop a full project proposal for the continuation of project 123 for consideration by SC23, and to assist in the development of the project, a report out to SC23 on the work done to date.
+
+Twentieth Session of the Finance and Administration Committee (FAC20) summary report, paragraph 40, first sentence [@wcpfc_fac20_2026]:
+
+> Contributions to the Voluntary Contribution Fund had supported Commission meetings, development of the OPAL Assessment Platform, work on southwest Pacific swordfish and the bigeye tuna management workshop.
+
+Voluntary funding for opal development through the WCPFC is provided by the United States, Chinese Taipei and ISSF.
+
+# Methods {#sec-methods}
+
+## opal's state of development
+
+**Release 0.2.0.** The current release of opal is 0.2.0 (8 December 2026). It models one population vector over age, on a year-by-season layout [@opal_design_2026]. Catch is removed at the start of each season through harvest rates solved from the observed catch. Biology is evaluated at one time in the step. Selectivity is length-based (logistic, double normal or double Richards). Growth is von Bertalanffy, Richards or growth cessation. Likelihoods cover abundance indices, length compositions and weight compositions. Fitted models can be saved and read back, sampled by MCMC and projected, and deterministic MSY-based reference points can be calculated. The design document names the fixed time step, the single approach to fishing mortality, and the absence of sex and spatial partitions as the structural limits that block the case studies [@opal_design_2026].
+
+**Milestone 1.** The first development milestone, "Configuration contract and stage 1a", is due on 26 February 2027. It provides a new interface and configuration layer on the current engine: `opal_data()` for the input data, `opal_config()`, editable configuration tables, setup validation, and a legacy preset for current models [@opal_design_2026]. At the time of writing, the decisions on the configuration contract and its specification have been merged into opal's development branch, as have `opal_data()` and its plotting method `plot.opal_data()`. Named units for the input data are in review. The remaining items of the milestone are planned.
+
+**Roadmap.** The design document divides the development into implementation stages (@tbl-stages). The 2027 work plan described there includes, as its Task 4, the NPO blue shark comparison: configure opal to the 2027 ISC NPO blue shark SS3 inputs, run it alongside SS3 at the ISC SHARKWG assessment meeting, update to the adopted base case, and report to the WCPFC Scientific Committee at SC23, with a documented comparison of parameters, fits, biomass and F trajectories, and stock status, and the causes of differences [@opal_design_2026]. Its first three tasks (the time-step refactor, the fishing mortality formulations, and the sex and regional partitions) are to be completed, tested and frozen in a versioned release before the ISC SHARKWG assessment meeting in the last week of April 2027; the work plan allows the regional partition, which the blue shark model does not need, to finish after April.
+
+| Stage | Content | Relevance to blue shark |
+|---|---|---|
+| 1a | Interface and configuration on the current engine | Milestone 1; all later stages build on it |
+| 1b | New engine with a partition axis in the state | Required for sexes |
+| 2 | Projections on the new engine | After April, in time for the ISC plenary |
+| 3 | Inspection and outputs | Minimal outputs before April |
+| 5 | Versions-plus-map helper for biology by time of year and for selectivity (blocks, deviations, mirrors) | Selectivity blocks and deviations; biology at the time of each process |
+| 6 | Catch pulses and observations at fractions of the step | Observations within the year (Pope's approximation as catch method) |
+| 7 | Survivorship (L), the deviation map and `get_survivorship()` | Within-year timing |
+| 8 | Catchability, growth and M through the helper | Sex-specific growth and M |
+| 9 | Initial state over one cycle, with an initial-catch solver | Initial equilibrium tied to an initial catch |
+| 10 | Continuous F (Baranov) as a fully supported catch method | SS3's continuous (hybrid) F |
+| 11a | Sex partition | Two sexes |
+
+: Implementation stages of the opal design document that bear on the blue shark comparison [@opal_design_2026]. {#tbl-stages}
+
+## Bridging the 2022 assessment to opal
+
+The case study converts S6_base (S6 here), the most heavily weighted model of the 2022 ensemble [@isc_stock_2022]. It is maintained in the opal-sandbox repository [@opal_sandbox_2026], with its scripts, cached results and a full write-up. S6 has two sexes, which opal does not model, so the bridge has two stages.
+
+**Within SS3.** Starting from S6, one change is made per step, and each step is re-estimated with SS3 3.30.22.1 from the previous step's estimates (@tbl-bridge). The end point, B2e, is a single-sex SS3 model whose structure opal can represent.
+
+| Step | Change from the previous step |
+|---|---|
+| S6 | As supplied, re-run with SS3 3.30.22.1 |
+| B1 | Single sex: female growth, natural mortality and weight-length; compositions summed over sex; sex-offset selectivity removed |
+| B2a | F18 cubic-spline selectivity replaced by a double normal |
+| B2b | F8's two selectivity blocks become two fleets (1973-1981 and 1982-1992) |
+| B2c | F19's annual selectivity deviations removed |
+| B2d | Regime offset on the initial equilibrium recruitment removed |
+| B2e | F-ballpark penalty switched off |
+
+: The SS3 bridge from S6 to the single-sex model B2e [@opal_sandbox_2026]. {#tbl-bridge}
+
+**SS3 to opal.** B2e was converted to opal 0.2.0 with the converter in the opal-sandbox repository: 50 annual time steps from 1971 to 2020, one season, ages 0-24, the 21 fishing fleets and the two abundance indices with weight in the likelihood (S5 and S6, the Japanese longline indices for 1976-1993 and 1994-2020), SS3's biology at the start of the year, and SS3's parameter values. The conversion was checked against SS3 quantity by quantity. Five opal models were then run:
+
+* **O0** runs opal at SS3 B2e's parameter values, with SS3's selectivity-at-age. Nothing is estimated.
+* **O1** keeps SS3's selectivity-at-age and estimates the unfished spawning output (B~0~), the recruitment deviations, the initial age structure and the two catchabilities. Growth, steepness, sigma~R~, natural mortality and F4's initial F stay at SS3's values.
+* **O1-noLF** is O1 without the length compositions in the likelihood.
+* **O1-mid** is O1 with the length compositions predicted from SS3's mid-year length-at-age, through a local edit of opal's model function. It is a diagnostic, not a way to fit opal.
+* **O2** estimates opal's own length-based double-normal selectivity, started at SS3's curves, as well as everything O1 estimates.
+
+# Results {#sec-results}
+
+## The SS3 bridge
+
+S6 re-runs with SS3 3.30.22.1 to the same likelihood as in the assessment, with a terminal depletion (SSB~2020~/SSB~0~) of 0.564 [@opal_sandbox_2026]. Every bridge step converged with a positive-definite Hessian. The single-sex step (B1) changes the estimates most: it estimates a much more depleted stock (0.255) (@fig-bridge). One plausible reason is that the single-sex model applies S6's male selectivity to the spawning females, which S6 estimates to be much less selected than males in nearly every fishery [@isc_stock_2022]. The structural simplifications B2a-B2d each change the likelihood by at most 1.2 units and the terminal depletion by at most 0.022 (the largest changes come from removing F19's selectivity deviations, B2c). Switching off the F-ballpark penalty (B2e) changes the likelihood by 1.6 units but raises SSB~0~ from 277,490 to 349,989 thousand pups and the terminal depletion to 0.536. Likelihood profiles over ln(R~0~) show that the stock's scale is weakly determined in S6 and almost undetermined towards larger stocks in B2e: the index and length components pull in opposite directions and nearly balance.
+
+## Conversion and opal at SS3's values
+
+All 38 structural checks of the conversion pass, and the conversion is exact where opal and SS3 share structure: catch, indices, compositions, biology, the unfished equilibrium and selectivity-at-length [@opal_sandbox_2026]. At SS3 B2e's parameter values (O0), opal's spawning output in 1971 is within 1.3% of SS3's, but it drifts up to 17% above SS3's in the high-catch years around 1990-1995 (@fig-o0). Two timing differences account for this. opal removes each year's catch at the start of the year as a harvest rate, whereas SS3 removes it continuously (hybrid F); and SS3 converts catch in weight to numbers with mid-year weights, opal with start-of-year weights.
+
+## opal fits
+
+With SS3's selectivity (O1), opal does not find an interior optimum: B~0~ runs to the upper bound of its search range, where the stock is effectively unexploited (@fig-fits) [@opal_sandbox_2026]. Two diagnostic refits locate the cause in how the length compositions are predicted. Without the compositions (O1-noLF), opal's terminal depletion is 0.534 against SS3 B2e's 0.536. With the compositions predicted from SS3's mid-year length-at-age (O1-mid), it is 0.549. SS3 predicts a fishery's length composition from its catch over the year with mid-year lengths. opal predicts it from the numbers and lengths at the start of the year. Because blue shark recruits settle in month 7 of the year in the SS3 model, start-of-year lengths are well below mid-year lengths at young ages.
+
+Estimating opal's own selectivity (O2) did not converge. Refits from the original start and eight jittered starts ended at six different objective values (to the nearest unit), none verified as an optimum, so O2's estimates are not reported.
+
+# Discussion {#sec-discussion}
+
+## What opal cannot yet do
+
+The bridging analysis shows that opal 0.2.0 reproduces the inputs and the shared structure of a single-sex version of the 2022 base model exactly, but not its estimates. The differences come from structure opal does not yet have. @tbl-gaps lists what the blue shark assessment model needs and opal 0.2.0 lacks, from the case study and the requirements recorded in opal's design document [@opal_design_2026; @opal_sandbox_2026]. A 2027 SS3 model like the 2022 one would need the same, and the list will change as the 2027 SS3 model is specified.
+
+| Requirement | In the bridging analysis | Planned |
+|---|---|---|
+| Two sexes: sex-specific growth, M and selectivity (female selectivity as an offset from the male curve), joint sex-by-length compositions, spawning output from females | Bridged to a single sex (B1); the largest change in the bridge | Stage 11a, with offsets and sex-by-length compositions; before the April release |
+| Continuous removal of catch (SS3 hybrid F) | opal removes catch at the start of the year; up to 17% difference in spawning output at SS3's values | Continuous-F prototype set explicitly for the comparison before April; full support at stage 10 |
+| Indices and compositions predicted at their time within the year, with observation-time lengths; spawning and settlement in different months | Compositions predicted at the start of the year: O1's scale runs away | Stages 5-7, at the scope blue shark needs, before April |
+| Time-varying selectivity (blocks and annual deviations) and mirrors | Blocks replaced by a fleet split (B2b); deviations removed (B2c) | Stage 5, before April |
+| Initial equilibrium tied to an initial catch | Initial F fixed at SS3's value | Stage 9, after April; fixed initial F as a workaround until then |
+| Extra standard deviation on indices with analytic catchability | Extra SD added to the input SE; catchability estimated | With stage 1a or 4 |
+| Cubic-spline selectivity | Replaced by a double normal (B2a) | After April |
+| Generalised size compositions on their own bins | One F11 observation not carried | In the design document's forward-compatibility checklist; not scheduled |
+
+: Requirements of the blue shark assessment model that opal 0.2.0 does not meet, how the bridging analysis handled them, and when the design document plans them. {#tbl-gaps}
+
+The F-ballpark penalty in the 2022 model files has no equivalent in opal and is not in the design document's plan. opal fits the catch exactly, so it does not need the penalty for convergence, but in the bridge the penalty carried information on the stock's scale (@sec-results).
+
+## Development plan to the assessment meeting
+
+The design document's schedule to the assessment meeting is [@opal_design_2026]:
+
+* December 2026 to February 2027: the interface and configuration layer (stage 1a; milestone 1).
+* February to mid-March 2027: the new engine (stage 1b).
+* March to early April 2027: the timing stages 5, 6 and 7 at the scope blue shark needs; the continuous-F prototype; the sex partition (stages 8 and 11a) with selectivity offsets and sex-by-length compositions; minimal outputs (stage 3) and the converter.
+* Mid-to-late April 2027: blue shark configured to the SS3 inputs; release frozen.
+
+The design document identifies the two months left for the engine, the timing stages and sex before the April freeze as the main schedule risk. Items not needed by blue shark, such as areas and movement, follow the April release. The requirements of the 2027 SS3 model, as they are identified during its development, will be added to this plan, and opal's development will adapt to match them closely.
+
+## What would be shown at the assessment meeting
+
+Under Task 4 of the 2027 work plan, opal would be configured to the 2027 SS3 inputs and run alongside SS3 at the assessment meeting, with a comparison of parameters, fits to the data, biomass and fishing mortality trajectories, and stock status, and with the causes of differences [@opal_design_2026]. After the ISC plenary, the opal model would be updated to the adopted base case and the comparison reported to SC23. The opal results would be for software evaluation and are not intended to inform management advice.
+
+## For the working group
+
+The working group decides the 2027 assessment model and its base case. For the parallel development, the authors ask the working group to consider:
+
+* whether the opal comparison should be presented at the assessment meeting;
+* making the 2027 SS3 input files and model decisions available to the opal developers as they are made, so that opal's development can follow them;
+* which features of the 2027 SS3 model the comparison should match first, if not all of them can be ready by the April release.
+
+# Acknowledgements {.unnumbered}
+
+Voluntary funding for opal development through the WCPFC is provided by the United States, Chinese Taipei and ISSF. The 2022 assessment model files are those of the ISC Shark Working Group [@isc_stock_2022].
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< pagebreak >}}
+
+# Figures {.unnumbered}
+
+![Spawning output (top) and depletion (bottom) along the SS3 bridge from the 2022 base model S6 to the single-sex model B2e. Spawning output is in thousands of pups. B1, B2a and B2b overlap, as do B2c and B2d.](isc-sharkwg-wp-2027/static/fig-bridge.png){#fig-bridge fig-alt="Two panels of time series from 1971 to 2020, one line per bridge step. The single-sex steps B1 to B2d have lower spawning output and depletion than S6. B2e has the highest spawning output and a terminal depletion close to S6's."}
+
+![opal at SS3 B2e's parameter values (O0) against SS3 B2e: spawning output (top) and opal's relative difference from SS3 (bottom).](isc-sharkwg-wp-2027/static/fig-o0.png){#fig-o0 fig-alt="Two panels from 1971 to 2020. opal's spawning output follows SS3's closely in 1971 and rises above it in later years, with the largest difference, about 17 percent, around 1990 to 1995."}
+
+![Spawning output (top) and depletion (bottom) of SS3 B2e and the opal models. O1, whose unfished spawning output is at the upper bound of its search range, is shown in the depletion panel only.](isc-sharkwg-wp-2027/static/fig-fits.png){#fig-fits fig-alt="Two panels from 1971 to 2020. O1's depletion rises from about 0.6 in 1971 to about one or above from the 1980s onward. O1-noLF and O1-mid have spawning output and depletion close to SS3 B2e's. O0 is somewhat above SS3 B2e."}

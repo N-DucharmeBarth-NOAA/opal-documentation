@@ -28,6 +28,10 @@ website:
         menu:
           - text: "SC22"
             href: assets/sc22.html
+      - text: "ISC docs"
+        menu:
+          - text: "SHARKWG 2027 data prep"
+            href: assets/isc-sharkwg-2027.html
       - text: "Vignettes"
         menu:
           - text: "'Opakapaka case study"
