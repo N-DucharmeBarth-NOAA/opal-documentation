@@ -32,13 +32,13 @@ format:
 
 # Abstract {.unnumbered}
 
-opal, the open population assessment library, is an open-source R package for age-structured integrated stock assessment, developed under WCPFC Project 123. This paper introduces to the ISC Shark Working Group (SHARKWG) the development of an opal model in parallel with the Stock Synthesis (SS3) model for the 2027 stock assessment of North Pacific blue shark *Prionace glauca*. It summarises what opal is, the support recorded for its development in WCPFC outcome documents, and where its development stands: version 0.2.0 has been released, and the first development milestone, the configuration contract and a new interface, is due in February 2027. As a first test, the most heavily weighted model of the 2022 assessment (S6_base) was bridged within SS3 to a single-sex model and converted to opal. The conversion reproduces the shared inputs exactly. With SS3's parameter values, opal's spawning output is up to 17% above SS3's, mainly because opal removes catch at the start of the year. When fitted with the length compositions predicted from start-of-year lengths, opal's estimate of stock scale runs to the upper bound of its search range; it is close to SS3's when the compositions are predicted with SS3's mid-year lengths or left out. opal cannot yet model two sexes, continuous catch, observations within the year or time-varying selectivity. The development plan proposed in opal's design document adds these, with continuous catch as a prototype, before a frozen release for the assessment meeting in late April 2027, and will adapt to the requirements identified as the 2027 SS3 model is developed. opal results are for software evaluation and are not intended to inform management advice.
+opal, the open population assessment library, is an open-source R package for age-structured integrated stock assessment, developed under WCPFC Project 123. This paper introduces to the ISC Shark Working Group (SHARKWG) the development of an opal model in parallel with the Stock Synthesis (SS3) model for the 2027 stock assessment of North Pacific blue shark *Prionace glauca*. It summarises what opal is, the support recorded for its development in WCPFC outcome documents, and where its development stands: version 0.2.0 has been released, and the first development milestone, the configuration contract and a new interface, is due in February 2027. As a first test, the most heavily weighted model of the 2022 assessment (S6_base) was bridged within SS3 to a single-sex model and converted to opal. The conversion reproduces the shared inputs exactly. With SS3's parameter values, opal's spawning output is up to 17% above SS3's, mainly because opal removes catch at the start of the year. When fitted with the length compositions predicted from start-of-year lengths, opal's estimate of stock scale runs to the upper bound of its search range; it is close to SS3's when the compositions are predicted with SS3's mid-year lengths or left out. opal cannot yet model two sexes, continuous catch, observations within the year or time-varying selectivity. The development plan proposed in opal's design document adds these, with continuous catch as a prototype, before a frozen release for the assessment meeting in late April 2027, and will adapt to the requirements identified as the 2027 SS3 model is developed. The authors invite the working group's views on the model features opal should have and on the criteria by which it would evaluate an opal model.
 
 # Introduction {#sec-introduction}
 
 The North Pacific stock of blue shark *Prionace glauca* was last assessed by the ISC SHARKWG in 2022 with Stock Synthesis [SS3 3.30.19; @methot_stock_2013]. Stock status came from an ensemble of three SS3 models, of which the most heavily weighted (50%) was S6_base [@isc_stock_2022]. The next assessment is scheduled for 2027.
 
-This paper introduces the idea of developing an opal model in parallel with the SS3 model for the 2027 assessment. It describes what opal is and the support for its development (this section), where its development stands and how the 2022 assessment was bridged to opal (@sec-methods), how far opal reproduces that bridge (@sec-results), and what opal cannot yet do and the plan to the assessment meeting (@sec-discussion). The 2027 SS3 model has not yet been specified. The opal model's development will adapt to closely match the requirements identified during the development of the 2027 SS3 model.
+This paper introduces the idea of developing an opal model in parallel with the SS3 model for the 2027 assessment. It describes what opal is and the support for its development (this section), where its development stands and how the 2022 assessment was bridged to opal (@sec-methods), how far opal reproduces that bridge (@sec-results), and what opal cannot yet do, the development plan to the assessment meeting and the points on which the authors would welcome the working group's views (@sec-discussion). The 2027 SS3 model has not yet been specified. The opal model's development will adapt to closely match the requirements identified during the development of the 2027 SS3 model.
 
 ## What opal is
 
@@ -46,7 +46,7 @@ opal, the **o**pen **p**opulation **a**ssessment **l**ibrary, is an open-source,
 
 opal is being developed under WCPFC Project 123 as a candidate next-generation platform for WCPFC tuna, billfish and shark assessments [@opal_design_2026]. Its design aims are to replicate the structure of current SS3 and MULTIFAN-CL assessments, using its own mechanisms rather than copying either, and to add random effects and state-space estimation, Bayesian inference, and a single consistent way to express time and population structure [@opal_design_2026]. opal was introduced to the WCPFC Scientific Committee at its twenty-second regular session [SC22; @ducharme-barth_opal_2026].
 
-opal outputs, including the blue shark comparison described here, are for software evaluation. They are not intended to inform management advice [@opal_design_2026].
+Under the 2027 work plan, opal outputs, including the blue shark comparison described here, are for software evaluation and are not intended to inform management advice [@opal_design_2026].
 
 ## Support and funding
 
@@ -78,7 +78,7 @@ Voluntary funding for opal development through the WCPFC is provided by the Unit
 
 **Milestone 1.** The first development milestone, "Configuration contract and stage 1a", is due on 26 February 2027. It provides a new interface and configuration layer on the current engine: `opal_data()` for the input data, `opal_config()`, editable configuration tables, setup validation, and a legacy preset for current models [@opal_design_2026]. At the time of writing, the decisions on the configuration contract and its specification have been merged into opal's development branch, as have `opal_data()`, its plotting method `plot.opal_data()` and named units for the input data. The remaining items of the milestone are planned [@opal_design_2026].
 
-**Roadmap.** The design document divides the development into implementation stages (@tbl-stages). The 2027 work plan described there includes, as its Task 4, the NPO blue shark comparison: configure opal to the 2027 ISC NPO blue shark SS3 inputs, run it alongside SS3 at the ISC SHARKWG assessment meeting, update to the adopted base case, and report to the WCPFC Scientific Committee at SC23, with a documented comparison of parameters, fits, biomass and F trajectories, and stock status, and the causes of differences [@opal_design_2026]. Its first three tasks (the time-step refactor, the fishing mortality formulations, and the sex and regional partitions) are to be completed, tested and frozen in a versioned release before the ISC SHARKWG assessment meeting in the last week of April 2027; the work plan allows the regional partition, which the blue shark model does not need, to finish after April.
+**Roadmap.** The design document divides the development into implementation stages (@tbl-stages). The 2027 work plan described there includes, as its Task 4, the NPO blue shark comparison: configure opal to the 2027 ISC NPO blue shark SS3 inputs, run it alongside SS3, update to the adopted base case, and report to the WCPFC Scientific Committee at SC23, with a documented comparison of parameters, fits, biomass and F trajectories, and stock status, and the causes of differences [@opal_design_2026]. Its first three tasks (the time-step refactor, the fishing mortality formulations, and the sex and regional partitions) are to be completed, tested and frozen in a versioned release before the ISC SHARKWG assessment meeting in the last week of April 2027; the work plan allows the regional partition, which the blue shark model does not need, to finish after April.
 
 | Stage | Content | Relevance to blue shark |
 |---|---|---|
@@ -171,17 +171,16 @@ The 2027 work plan commits to completing the time-step refactor, the fishing mor
 
 The design document identifies the two months left for the engine, the timing stages and sex before the April freeze as the main schedule risk. Items not needed by blue shark, such as areas and movement, follow the April release. The requirements of the 2027 SS3 model, as they are identified during its development, will be added to this plan, and opal's development will adapt to match them closely.
 
-## What would be shown at the assessment meeting
+## The comparison in the 2027 work plan
 
-Under Task 4 of the 2027 work plan, opal would be configured to the 2027 SS3 inputs and run alongside SS3 at the assessment meeting, with a comparison of parameters, fits to the data, biomass and fishing mortality trajectories, and stock status, and with the causes of differences [@opal_design_2026]. After the ISC plenary, the opal model would be updated to the adopted base case and the comparison reported to SC23. The opal results would be for software evaluation and are not intended to inform management advice.
+Task 4 of the 2027 work plan describes configuring opal to the 2027 SS3 inputs, running it alongside SS3, comparing parameters, fits to the data, biomass and fishing mortality trajectories, and stock status, with the causes of differences, and reporting the comparison to SC23 [@opal_design_2026]. Under the work plan, these results are for software evaluation and are not intended to inform management advice.
 
-## For the working group
+## Feedback from the working group
 
-The working group decides the 2027 assessment model and its base case. For the parallel development, the authors ask the working group to consider:
+The working group decides the 2027 assessment model and how its advice is provided. The authors would welcome the working group's views on:
 
-* whether the opal comparison should be presented at the assessment meeting;
-* making the 2027 SS3 input files and model decisions available to the opal developers as they are made, so that opal's development can follow them;
-* which features of the 2027 SS3 model the comparison should match first, if not all of them can be ready by the April release.
+* which model features it considers important for opal to have;
+* the criteria it would use to evaluate or validate an opal model, that is, what opal would need to demonstrate for the working group to consider it as a candidate for the provision of management advice in 2027.
 
 # Acknowledgements {.unnumbered}
 
