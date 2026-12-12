@@ -166,7 +166,7 @@ The bridging analysis shows that opal 0.2.0 reproduces the inputs and the shared
 | Initial equilibrium tied to an initial catch | Initial F fixed at SS3's value | Stage 9, after April; fixed initial F as a workaround until then |
 | Extra standard deviation on indices with analytic catchability | Extra SD added to the input SE; catchability estimated | With stage 1a or 4 |
 | Cubic-spline selectivity | Replaced by a double normal (B2a) | After April |
-| Length compositions predicted with length-based selectivity applied within each age | Selectivity applied by age only: O1-mid's predicted compositions wider than SS3's and the data's | Not a roadmap item; the design document's target architecture computes predicted catch on the age-by-length grid, with length and age selectivity multiplied as in SS3 |
+| Length compositions predicted with length-based selectivity applied within each age | Selectivity applied by age only: O1-mid's predicted compositions wider than SS3's and the data's | With stage 5 (two-component selectivity: length and age selectivity multiplied, as in SS3, and predicted catch computed on the age-by-length grid); not listed as a blue shark requirement |
 | Generalised size compositions on their own bins | One F11 observation not carried | In the design document's forward-compatibility checklist; not scheduled |
 
 : Requirements of the blue shark assessment model that opal 0.2.0 does not meet, how the bridging analysis handled them, and when the design document proposes them. {#tbl-gaps}
