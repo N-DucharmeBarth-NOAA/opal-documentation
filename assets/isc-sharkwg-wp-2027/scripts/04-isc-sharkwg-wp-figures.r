@@ -11,8 +11,8 @@
 #   fig-fits.png    SS3 B2e and the opal models O0, O1, O1-noLF and O1-mid
 #
 # It also writes wp-numbers.csv, the cache values the paper's text quotes, so
-# each number in the text can be traced to a cache (the committed copy is in
-# this folder).
+# each number in the text can be traced to a cache, into this script's own
+# folder.
 #
 # RUNS FROM an opal-sandbox checkout (https://github.com/N-DucharmeBarth/opal-sandbox):
 #   OPAL_SANDBOX_DIR  root of the checkout (required). The caches read are
@@ -26,8 +26,9 @@
 #   WP_FIG_DIR        output directory (default: this script's ../static,
 #                     i.e. assets/isc-sharkwg-wp-2027/static/ in
 #                     opal-documentation).
-# Example, from the opal-documentation root:
-#   OPAL_SANDBOX_DIR=/path/to/opal-sandbox Rscript --no-init-file \
+# Example, from the opal-documentation root with opal-sandbox checked out
+# beside it:
+#   OPAL_SANDBOX_DIR=../opal-sandbox Rscript --no-init-file \
 #     assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-figures.r
 #
 # Copyright (c) 2026 Nicholas Ducharme-Barth
@@ -44,8 +45,8 @@
     sandbox_dir = Sys.getenv("OPAL_SANDBOX_DIR")
     if (!nzchar(sandbox_dir)) stop("Set OPAL_SANDBOX_DIR to the root of an opal-sandbox checkout.")
     dir_cache = file.path(sandbox_dir, "case-studies", "npo-bsh", "vignettes", "data")
-    dir_out   = Sys.getenv("WP_FIG_DIR",
-                           file.path(dirname(this.path::this.path()), "..", "static"))
+    dir_script = dirname(this.path::this.path())
+    dir_out   = Sys.getenv("WP_FIG_DIR", file.path(dir_script, "..", "static"))
     dir.create(dir_out, showWarnings = FALSE, recursive = TRUE)
 
 #_____________________________________________________________________________
@@ -104,9 +105,9 @@
 # Figure 3: fits (O1's B0 is at its bound: shown in the SSB/B0 panel only)
     tr = copy(opal_c$trajectory)[model %in% names(model_col)]
     tr[, model := factor(model, levels = names(model_col))]
-    tl = melt(tr[, .(model, year, `Spawning output (1000s of pups)` = ssb, `SSB / B0` = depletion)],
+    tl = melt(tr[, .(model, year, `Spawning output (1000s of pups)` = ssb, `SSB / SSB0` = depletion)],
               id.vars = c("model", "year"))
-    tl = tl[!(model == "O1" & variable != "SSB / B0")]
+    tl = tl[!(model == "O1" & variable != "SSB / SSB0")]
     p3 = ggplot(tl, aes(year, value, colour = model)) +
         geom_line(linewidth = 0.7) +
         facet_wrap(~variable, ncol = 1, scales = "free_y") +
@@ -137,7 +138,7 @@
         data.table(source = "opal_cache$checks", model = "conversion",
                    quantity = c("n_checks", "n_checks_pass"),
                    value = c(nrow(opal_c$checks), sum(opal_c$checks$pass))))
-    fwrite(num, file.path(dir_out, "wp-numbers.csv"))
+    fwrite(num, file.path(dir_script, "wp-numbers.csv"))
     cat(sprintf("opal cache: created %s, opal %s (%s), R %s\n", opal_c$created,
                 opal_c$session$opal, opal_c$session$opal_sha, opal_c$session$r))
     cat(sprintf("bridge cache: made %s, SS3 %s\n", bridge$made_at, bridge$ss3_version))
