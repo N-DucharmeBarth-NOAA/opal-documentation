@@ -9,6 +9,13 @@
 #   fig-bridge.png  spawning output and SSB/SSB0 along the SS3 bridge S6 -> B2e
 #   fig-o0.png      O0 (opal at SS3 B2e's parameter values) against SS3 B2e
 #   fig-fits.png    SS3 B2e and the opal models O0, O1, O1-noLF and O1-mid
+#   fig-index.png   fits to the two indices, SS3 B2e and O1-mid
+#   fig-comps.png   length compositions aggregated over years, SS3 B2e and O1-mid
+#   fig-selex.png   selectivity-at-length by fleet, SS3 B2e and opal (O2-mid,
+#                   or O2 if O2-mid did not converge)
+#
+# The last three are drawn from the CSV tables that 05-isc-sharkwg-wp-fits.r
+# writes beside this script (wp-fits-*.csv); they need no sandbox cache.
 #
 # It also writes wp-numbers.csv, the cache values the paper's text quotes, so
 # each number in the text can be traced to a cache, into this script's own
@@ -115,6 +122,60 @@
         expand_limits(y = 0) + scale_y_continuous(labels = scales::comma) +
         labs(x = NULL, y = NULL, colour = NULL)
     save_png(p3, "fig-fits.png", 6)
+
+#_____________________________________________________________________________
+# Figures 4-6: fits of SS3 B2e and O1-mid, and selectivity (tables from script 05)
+    fit_col = c("SS3 B2e" = "grey20", `O1-mid` = model_col[["O1-mid"]])
+    fit_lty = c("SS3 B2e" = "solid", `O1-mid` = "22")
+    fn = read.csv(file.path(dir_script, "wp-fits-numbers.csv"), stringsAsFactors = FALSE)
+    sel_model = fn$value[fn$quantity == "selectivity_model_shown"]
+
+    # Figure 4: indices (observed with 95% intervals from the SE used in both fits)
+    ix = fread(file.path(dir_script, "wp-fits-index.csv"))
+    ix[, panel := sprintf("%s (%d-%d)", name, min(year), max(year)), by = index]
+    il = rbind(ix[, .(panel, year, model = "SS3 B2e", pred = pred_ss3)],
+               ix[, .(panel, year, model = "O1-mid", pred = pred_o1_mid)])
+    il[, model := factor(model, levels = names(fit_col))]
+    p4 = ggplot(ix, aes(year)) +
+        geom_pointrange(aes(y = obs, ymin = obs * exp(-1.96 * se), ymax = obs * exp(1.96 * se)),
+                        colour = "grey55", size = 0.15) +
+        geom_line(data = il, aes(y = pred, colour = model, linetype = model), linewidth = 0.7) +
+        facet_wrap(~panel, scales = "free") +
+        scale_colour_manual(values = fit_col) + scale_linetype_manual(values = fit_lty) +
+        expand_limits(y = 0) +
+        labs(x = NULL, y = "Index", colour = NULL, linetype = NULL)
+    save_png(p4, "fig-index.png", 3.6)
+
+    # Figure 5: length compositions aggregated over years
+    cp = fread(file.path(dir_script, "wp-fits-comps.csv"))
+    cp[, panel := factor(sprintf("%d: %s", fishery, name), levels = unique(sprintf("%d: %s", fishery, name)))]
+    cl = rbind(cp[, .(panel, bin, model = "SS3 B2e", pred = pred_ss3)],
+               cp[, .(panel, bin, model = "O1-mid", pred = pred_o1_mid)])
+    cl[, model := factor(model, levels = names(fit_col))]
+    p5 = ggplot(cp, aes(bin)) +
+        geom_col(aes(y = obs), fill = "grey82", width = diff(sort(unique(cp$bin)))[1] * 0.9) +
+        geom_line(data = cl, aes(y = pred, colour = model, linetype = model), linewidth = 0.6) +
+        facet_wrap(~panel, ncol = 4, scales = "free_y") +
+        scale_colour_manual(values = fit_col) + scale_linetype_manual(values = fit_lty) +
+        labs(x = "Length (cm)", y = "Proportion", colour = NULL, linetype = NULL) +
+        theme(strip.text = element_text(size = 7), axis.text = element_text(size = 7))
+    save_png(p5 + theme(strip.text = element_text(size = 6.5)), "fig-comps.png", 8)
+
+    # Figure 6: selectivity-at-length of the fleets with estimated selectivity
+    sx = fread(file.path(dir_script, "wp-fits-selex.csv"))
+    sx[, panel := factor(sprintf("%d: %s", fishery, name), levels = unique(sprintf("%d: %s", fishery, name)))]
+    sel_lab = if (sel_model == "O2-mid") "O2-mid" else "O2 (not converged)"
+    sx[, model := factor(ifelse(model == "SS3 B2e", "SS3 B2e", sel_lab), levels = c("SS3 B2e", sel_lab))]
+    sel_col = setNames(c("grey20", "#C0392B"), c("SS3 B2e", sel_lab))
+    sel_lty = setNames(c("solid", "22"), c("SS3 B2e", sel_lab))
+    p6 = ggplot(sx, aes(length, sel, colour = model, linetype = model)) +
+        geom_line(linewidth = 0.6) +
+        facet_wrap(~panel, ncol = 4) +
+        scale_colour_manual(values = sel_col) + scale_linetype_manual(values = sel_lty) +
+        scale_y_continuous(breaks = c(0, 0.5, 1)) +
+        labs(x = "Length (cm)", y = "Selectivity", colour = NULL, linetype = NULL) +
+        theme(strip.text = element_text(size = 7), axis.text = element_text(size = 7))
+    save_png(p6, "fig-selex.png", 8)
 
 #_____________________________________________________________________________
 # Numbers quoted in the paper
