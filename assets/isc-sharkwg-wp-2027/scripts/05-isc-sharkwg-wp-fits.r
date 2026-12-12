@@ -27,18 +27,24 @@
 # OUTPUTS (beside this script):
 #   wp-fits-index.csv      indices: observed, SE, SS3 B2e and O1-mid predicted
 #   wp-fits-comps.csv      length compositions aggregated over years per fleet
+#                          (fleet-years without catch left out)
+#   wp-fits-lensel-check.csv  per fleet: mean and SD of length of the
+#                          aggregated compositions, observed, SS3 B2e, O1-mid
+#                          and O1-mid with SS3's length selectivity applied
+#                          within each age (post hoc, no refit)
 #   wp-fits-selex.csv      selectivity-at-length by fleet, SS3 B2e and opal
 #   wp-fits-numbers.csv    the O1-mid reproduction check, O2-mid diagnostics
 #                          and every summary number the paper quotes from
 #                          these fits
-#   wp-fits-o2mid-multistart.csv  O2-mid from eight jittered starts
+#   wp-fits-o2mid-multistart.csv  O2-mid refitted from O1-mid's estimates
+#                          and from eight jittered starts (nine rows)
 #
 # RUNS FROM an opal-sandbox checkout (https://github.com/N-DucharmeBarth/opal-sandbox)
 # with opal 0.2.0 and r4ss installed (sandbox CLAUDE.md, R set-up):
 #   OPAL_SANDBOX_DIR  root of the checkout (required); its commit is recorded
 #                     in wp-fits-numbers.csv.
 # Example, from the opal-documentation root with opal-sandbox checked out
-# beside it (about an hour, mostly the O2-mid multistart):
+# beside it (a few minutes, mostly the O2-mid fit and its multistart):
 #   OPAL_SANDBOX_DIR=../opal-sandbox Rscript --no-init-file \
 #     assets/isc-sharkwg-wp-2027/scripts/05-isc-sharkwg-wp-fits.r
 #
@@ -73,6 +79,12 @@
         if (length(i) != 1L) stop("Script 03 has changed: expected one statement matching '", pattern, "'.")
         i
     }
+    # The run prints the warning "The model implementation checksum differs
+    # from the saved object" several times (reading the stored O1 and O2 fits,
+    # and reports and fits made after script 03 has applied
+    # ss3_patch_opal_external_laa()). Expected: the patch edits opal_model()
+    # in this R session. Only O2's par_sel is used from the stored fits, and
+    # O1-mid is checked against the cache below.
     i_proj  = find1("^proj_dir = this.path::this.proj\\(\\)$")
     i_nolf  = c(find1("^o1_nolf = "), find1("^fit_o1_nolf = "))
     i_last  = find1("^fit_o1_mid = fit_opal\\(o1_mid\\)$")
@@ -175,32 +187,80 @@
     # Observed and predicted proportions are averaged over a fleet's years
     # with the sample sizes used in the likelihood as weights (as r4ss's
     # aggregated plots); SS3's from CompReport.sso, opal's from its data and
-    # report. The Pearson residual RMSE is over all years and bins.
+    # report. Fleet-years without catch are left out of the aggregation and
+    # of every statistic, for all series: opal 0.2.0 predicts the
+    # composition of a fleet that has catch in other years from its
+    # predicted catch-at-age, which is zero in such a year, so the
+    # prediction is uniform over the bins. The Pearson residual RMSE is over
+    # the remaining years and all bins.
     dat = fit_o1_mid$data
     r1m = opal_report(fit_o1_mid)
     len_lower = dat$len_lower %||% (dat$len_mid - diff(dat$len_mid)[1L] / 2)
+    bin_width = diff(len_lower)[1L]
+    stopifnot(all(abs(diff(len_lower) - bin_width) < 1e-8))
+    catch_fy = apply(dat$catch_obs_ysf, c(3L, 1L), sum)          # [fishery, year]
+    stopifnot(all(apply(r1m$catch_pred_fya, c(1L, 2L), sum)[catch_fy <= 0] == 0))
+
+    # The within-age length-selectivity check (post hoc, no refit): O1-mid's
+    # fitted catch-at-age, spread over length by the mid-year length-at-age
+    # distribution with SS3 B2e's length selectivity of the fleet applied
+    # within each age (each age's length distribution multiplied by the
+    # selectivity curve and renormalised), as SS3 forms a fishery's length
+    # composition. Tails pooled and the small constant added as in opal's
+    # get_length_like().
+    sizeselex = as.data.table(rep_ss3$sizeselex)[Factor == "Lsel" & Yr == cfg$selectivity$reference_year]
+    len_cols = setdiff(names(sizeselex), c("Factor", "Fleet", "Yr", "Sex", "Label"))
+    stopifnot(length(len_cols) == length(len_lower),
+              all(abs(as.numeric(len_cols) - dat$len_mid) < 1e-8))  # columns are bin mid-points
+    pla_mid = opal:::get_pla(dat$len_lower, dat$len_upper, eg_mid$Len_Mid, eg_mid$SD_Mid)
+    if (nrow(pla_mid) != length(len_lower)) pla_mid = t(pla_mid)  # [length, age]
+    stopifnot(nrow(pla_mid) == length(len_lower), ncol(pla_mid) == dat$n_age)
+    lf_add = dat$lf_addtocomp %||% 1e-8
+
     rows = list(); k = 0L; off = 0L
     for (j in seq_along(dat$lf_n_f)) {
         f = dat$lf_fishery_f[j]
         bins = dat$lf_minbin[f]:dat$lf_maxbin[f]
+        sl = as.numeric(sizeselex[Fleet == fl$ss3_fleet[f], ..len_cols])
+        pw = t(pla_mid) * rep(sl, each = ncol(pla_mid))           # [age, length]
+        pw = pw / pmax(rowSums(pw), 1e-300)
         for (i in seq_len(dat$lf_n_f[j])) {
             k = k + 1L
+            y = dat$lf_year_fi[[j]][i]
             obs = dat$lf_obs_flat[off + seq_along(bins)]
             off = off + length(bins)
-            rows[[k]] = data.table(fishery = f, year = dat$lf_year_fi[[j]][i], n = dat$lf_n_fi[[j]][i],
-                                   bin = len_lower[bins], obs = obs / sum(obs), pred = r1m$lf_pred_row[[k]])
+            ls = c(r1m$catch_pred_fya[f, y, ] %*% pw)
+            if (min(bins) > 1L) ls[min(bins)] = sum(ls[1:min(bins)])
+            if (max(bins) < length(ls)) ls[max(bins)] = sum(ls[max(bins):length(ls)])
+            ls = ls[bins] + lf_add
+            rows[[k]] = data.table(fishery = f, year = y, n = dat$lf_n_fi[[j]][i],
+                                   bin = len_lower[bins], obs = obs / sum(obs), pred = r1m$lf_pred_row[[k]],
+                                   pred_lensel = ls / sum(ls))
         }
     }
-    lf_o1m = rbindlist(rows)
-    lf_ss3 = as.data.table(rep_ss3$lendbase)[, .(ss3_fleet = Fleet, year = Yr, n = Nsamp_adj,
-                                                  bin = Bin, obs = Obs, pred = Exp)]
-    lf_ss3[, fishery := fl$fishery[match(ss3_fleet, fl$ss3_fleet)]]
-    agg = function(d) d[, .(obs = sum(n * obs) / sum(n), pred = sum(n * pred) / sum(n),
-                            pearson_rmse = NA_real_), by = .(fishery, bin)]
+    lf_o1m_all = rbindlist(rows)
+    lf_ss3_all = as.data.table(rep_ss3$lendbase)[, .(ss3_fleet = Fleet, year = Yr, n = Nsamp_adj,
+                                                      bin = Bin, obs = Obs, pred = Exp)]
+    lf_ss3_all[, fishery := fl$fishery[match(ss3_fleet, fl$ss3_fleet)]]
+    # opal's year index (1 = SS3's start year) of SS3's calendar years
+    lf_ss3_all[, year_i := year - rep_ss3$startyr + 1L]
+    stopifnot(all(lf_ss3_all$year_i %in% dat$years))
+    no_catch = as.data.table(which(catch_fy <= 0, arr.ind = TRUE))
+    setnames(no_catch, c("fishery", "year"))
+    no_catch_lf = unique(lf_o1m_all[no_catch, on = .(fishery, year), nomatch = NULL][, .(fishery, year)])
+    lf_o1m = lf_o1m_all[!no_catch_lf, on = .(fishery, year)]
+    lf_ss3 = lf_ss3_all[!no_catch_lf, on = .(fishery, year_i = year)]
+    stopifnot(uniqueN(lf_o1m[, .(fishery, year)]) == uniqueN(lf_ss3[, .(fishery, year)]))
+    print(no_catch_lf)
+
+    agg = function(d, col = "pred") d[, .(obs = sum(n * obs) / sum(n), pred = sum(n * get(col)) / sum(n)),
+                                       by = .(fishery, bin)]
     pearson = function(d) d[, .(pearson_rmse = sqrt(mean(((obs - pred) / sqrt(pred * (1 - pred) / n))^2)),
                                 n_years = uniqueN(year)), by = fishery]
     comps = merge(agg(lf_ss3)[, .(fishery, bin, obs_ss3 = obs, pred_ss3 = pred)],
                   agg(lf_o1m)[, .(fishery, bin, obs = obs, pred_o1_mid = pred)],
+                  by = c("fishery", "bin"), all = TRUE)
+    comps = merge(comps, agg(lf_o1m, "pred_lensel")[, .(fishery, bin, pred_o1_mid_lensel = pred)],
                   by = c("fishery", "bin"), all = TRUE)
     comps[, name := fl$name[fishery]]
     comps = comps[, .(fishery, name, bin, obs = round(obs, 7), obs_ss3 = round(obs_ss3, 7),
@@ -212,11 +272,34 @@
                        by = "fishery")
     print(comp_stats)
 
+    # Mean and SD of length of the aggregated compositions (bin centres),
+    # unrounded, for the text and the within-age length-selectivity check
+    comps_full = merge(agg(lf_o1m)[, .(fishery, bin, obs, pred_o1_mid = pred)],
+                       agg(lf_o1m, "pred_lensel")[, .(fishery, bin, pred_o1_mid_lensel = pred)],
+                       by = c("fishery", "bin"))
+    comps_full = merge(comps_full, agg(lf_ss3)[, .(fishery, bin, pred_ss3 = pred)], by = c("fishery", "bin"))
+    m_sd = function(x, p) { m = sum(x * p); c(m, sqrt(sum(p * (x - m)^2))) }
+    mean_len = comps_full[, {x = bin + bin_width / 2
+                             a = m_sd(x, obs); b = m_sd(x, pred_ss3); c = m_sd(x, pred_o1_mid)
+                             e = m_sd(x, pred_o1_mid_lensel)
+                             .(mean_obs = a[1], mean_ss3 = b[1], mean_o1_mid = c[1], mean_o1_mid_lensel = e[1],
+                               sd_obs = a[2], sd_ss3 = b[2], sd_o1_mid = c[2], sd_o1_mid_lensel = e[2])},
+                          by = fishery]
+    lensel = mean_len[, .(fishery, name = fl$name[fishery], n_years = comp_stats$n_years[match(fishery, comp_stats$fishery)],
+                          mean_obs, mean_ss3, mean_o1_mid, mean_o1_mid_lensel,
+                          sd_obs, sd_ss3, sd_o1_mid, sd_o1_mid_lensel,
+                          mean_diff_ss3 = mean_ss3 - mean_obs, mean_diff_o1_mid = mean_o1_mid - mean_obs,
+                          mean_diff_o1_mid_lensel = mean_o1_mid_lensel - mean_obs,
+                          sd_ratio_ss3 = sd_ss3 / sd_obs, sd_ratio_o1_mid = sd_o1_mid / sd_obs,
+                          sd_ratio_o1_mid_lensel = sd_o1_mid_lensel / sd_obs)]
+    fwrite(lensel[, lapply(.SD, function(v) if (is.numeric(v) && !is.integer(v)) signif(v, 6) else v)],
+           file.path(dir_script, "wp-fits-lensel-check.csv"))
+    print(lensel)
+
 #_____________________________________________________________________________
 # Selectivity-at-length by fleet
     # Both models use length-based double normals (SS3 pattern 24 or a mirror)
-    sizeselex = as.data.table(rep_ss3$sizeselex)[Factor == "Lsel" & Yr == cfg$selectivity$reference_year]
-    len_cols = setdiff(names(sizeselex), c("Factor", "Fleet", "Yr", "Sex", "Label"))
+    # (sizeselex and len_cols as in the length-composition section)
     par_sel_opal = fit_sel$fit$parameters$par_sel
     selex = rbindlist(lapply(seq_len(nrow(fl)), function(f) rbind(
         data.table(model = "SS3 B2e", fishery = f, length = dat$len_mid,
@@ -238,17 +321,18 @@
     sel_stats = sel_diff[, .(max_abs_diff = max(abs(opal - ss3)),
                              peak_ss3 = length[which.max(ss3)], peak_opal = length[which.max(opal)]),
                          by = fishery]
-    # Mean and SD of length of the aggregated compositions (bin lower edges)
-    m_sd = function(x, p) { m = sum(x * p); c(m, sqrt(sum(p * (x - m)^2))) }
-    mean_len = comps[, {a = m_sd(bin, obs); b = m_sd(bin, pred_ss3); c = m_sd(bin, pred_o1_mid)
-                        .(mean_obs = a[1], mean_ss3 = b[1], mean_o1_mid = c[1],
-                          sd_obs = a[2], sd_ss3 = b[2], sd_o1_mid = c[2])}, by = fishery]
-    len_range = mean_len[, .(
+    len_range = lensel[, .(
         quantity = c("mean_ss3_minus_obs_max_abs", "mean_o1_mid_minus_obs_min", "mean_o1_mid_minus_obs_max",
                      "sd_ratio_ss3_to_obs_min", "sd_ratio_ss3_to_obs_max",
-                     "sd_ratio_o1_mid_to_obs_min", "sd_ratio_o1_mid_to_obs_max"),
-        value = c(max(abs(mean_ss3 - mean_obs)), min(mean_o1_mid - mean_obs), max(mean_o1_mid - mean_obs),
-                  min(sd_ss3 / sd_obs), max(sd_ss3 / sd_obs), min(sd_o1_mid / sd_obs), max(sd_o1_mid / sd_obs)))]
+                     "sd_ratio_o1_mid_to_obs_min", "sd_ratio_o1_mid_to_obs_max",
+                     "mean_o1_mid_lensel_minus_obs_min", "mean_o1_mid_lensel_minus_obs_max",
+                     "sd_ratio_o1_mid_lensel_to_obs_min", "sd_ratio_o1_mid_lensel_to_obs_max",
+                     "n_fleets_o1_mid_mean_below_obs", "n_fleets", "n_fleet_years_without_catch_excluded"),
+        value = c(max(abs(mean_diff_ss3)), min(mean_diff_o1_mid), max(mean_diff_o1_mid),
+                  min(sd_ratio_ss3), max(sd_ratio_ss3), min(sd_ratio_o1_mid), max(sd_ratio_o1_mid),
+                  min(mean_diff_o1_mid_lensel), max(mean_diff_o1_mid_lensel),
+                  min(sd_ratio_o1_mid_lensel), max(sd_ratio_o1_mid_lensel),
+                  sum(mean_diff_o1_mid < 0), .N, nrow(no_catch_lf)))]
     num = rbind(
         data.table(source = "run", model = "", quantity = c("sandbox_sha", "sandbox_clean", "opal_version",
                                                             "opal_sha", "r_version", "r4ss_version"),
@@ -280,6 +364,8 @@
                                                   quantity = variable, value = format(value, digits = 6))],
         melt(mean_len, id.vars = "fishery")[, .(source = "length comps aggregated", model = fl$name[fishery],
                                                 quantity = variable, value = format(value, digits = 6))],
+        no_catch_lf[, .(source = "length comps excluded (no catch)", model = fl$name[fishery],
+                        quantity = "year", value = as.character(rep_ss3$startyr - 1L + year))],
         len_range[, .(source = "length comps aggregated, range over fleets", model = "",
                       quantity, value = format(value, digits = 4))],
         melt(sel_stats, id.vars = "fishery")[, .(source = paste("selectivity", sel_model, "vs SS3 B2e"),

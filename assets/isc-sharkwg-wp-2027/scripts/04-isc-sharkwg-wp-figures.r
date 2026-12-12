@@ -11,6 +11,7 @@
 #   fig-fits.png    SS3 B2e and the opal models O0, O1, O1-noLF and O1-mid
 #   fig-index.png   fits to the two indices, SS3 B2e and O1-mid
 #   fig-comps.png   length compositions aggregated over years, SS3 B2e and O1-mid
+#                   (fleet-years without catch left out by script 05)
 #   fig-selex.png   selectivity-at-length by fleet, SS3 B2e and opal (O2-mid,
 #                   or O2 if O2-mid did not converge)
 #
@@ -148,12 +149,15 @@
 
     # Figure 5: length compositions aggregated over years
     cp = fread(file.path(dir_script, "wp-fits-comps.csv"))
+    # The CSV's bins are labelled by their lower edges; plotted at their centres
+    bw = diff(sort(unique(cp$bin)))[1]
+    cp[, bin := bin + bw / 2]
     cp[, panel := factor(sprintf("%d: %s", fishery, name), levels = unique(sprintf("%d: %s", fishery, name)))]
     cl = rbind(cp[, .(panel, bin, model = "SS3 B2e", pred = pred_ss3)],
                cp[, .(panel, bin, model = "O1-mid", pred = pred_o1_mid)])
     cl[, model := factor(model, levels = names(fit_col))]
     p5 = ggplot(cp, aes(bin)) +
-        geom_col(aes(y = obs), fill = "grey82", width = diff(sort(unique(cp$bin)))[1] * 0.9) +
+        geom_col(aes(y = obs), fill = "grey82", width = bw * 0.9) +
         geom_line(data = cl, aes(y = pred, colour = model, linetype = model), linewidth = 0.6) +
         facet_wrap(~panel, ncol = 4, scales = "free_y") +
         scale_colour_manual(values = fit_col) + scale_linetype_manual(values = fit_lty) +
