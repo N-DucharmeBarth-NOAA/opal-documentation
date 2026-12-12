@@ -1,0 +1,226 @@
+source,model,quantity,value
+run,"",sandbox_sha,219dce9fcbccd153cf05bc42fce6bc2fc824717d
+run,"",sandbox_clean,TRUE
+run,"",opal_version,0.2.0
+run,"",opal_sha,02a0ad2ffcbdee4dafcd811474ed40319cb2b430
+run,"",r_version,4.6.2
+run,"",r4ss_version,1.56.0
+O1-mid reproduction,O1-mid,objective_cached,1.554990300e+03
+O1-mid reproduction,O1-mid,B0_cached,3.195216383e+05
+O1-mid reproduction,O1-mid,depletion_2020_cached,5.494097614e-01
+O1-mid reproduction,O1-mid,objective_refit,1.554990300e+03
+O1-mid reproduction,O1-mid,B0_refit,3.195216383e+05
+O1-mid reproduction,O1-mid,depletion_2020_refit,5.494097614e-01
+O1-mid reproduction,O1-mid,objective_rel_diff,0.000000000e+00
+O1-mid reproduction,O1-mid,B0_rel_diff,0.000000000e+00
+O1-mid reproduction,O1-mid,depletion_2020_rel_diff,0.000000000e+00
+O2-mid diagnostics,O2-mid,convergence,0
+O2-mid diagnostics,O2-mid,max_gradient,1.44775
+O2-mid diagnostics,O2-mid,positive_hessian,FALSE
+O2-mid diagnostics,O2-mid,check_passes,FALSE
+O2-mid diagnostics,O2-mid,n_at_bound,8
+O2-mid diagnostics,O2-mid,objective,1.4163143e+03
+O2-mid diagnostics,O2-mid,B0,2.2866435e+05
+O2-mid diagnostics,O2-mid,depletion_2020,1.4182423e-01
+O2-mid diagnostics,O2-mid,multistart_n_starts,9
+O2-mid diagnostics,O2-mid,multistart_n_distinct_objectives,1
+O2-mid diagnostics,O2-mid,multistart_min_objective,1416.2534
+O2-mid diagnostics,O2-mid,multistart_max_objective,1416.3143
+O2-mid diagnostics,O2-mid,multistart_stable,FALSE
+O2-mid diagnostics,O2-mid,converged,FALSE
+O2-mid diagnostics,O2-mid,selectivity_model_shown,O2
+index fit,SS3 B2e,rmse_log_residual_S5_JPN_EARLY,0.0797247
+index fit,O1-mid,rmse_log_residual_S5_JPN_EARLY,0.1157970
+index fit,SS3 B2e,rmse_log_residual_S6_JPN_LATE,0.0855990
+index fit,O1-mid,rmse_log_residual_S6_JPN_LATE,0.0948118
+index fit,O1-mid vs SS3 B2e,max_abs_rel_diff_pred_S5_JPN_EARLY,0.226735
+index fit,O1-mid vs SS3 B2e,max_abs_rel_diff_pred_S6_JPN_LATE,0.118291
+length comps,F1_MEX,n_years,15.0000000
+length comps,F3_CHINA,n_years,26.0000000
+length comps,F4_JPN_KK_SH,n_years,13.0000000
+length comps,F5_JPN_KK_DP,n_years, 5.0000000
+length comps,F7_JPN_ENY_DP,n_years,29.0000000
+length comps,F8_JPN_LG_MESH_EARLY,n_years, 3.0000000
+length comps,F9_JPN_LG_MESH_LATE,n_years,12.0000000
+length comps,F14_NON_ISC,n_years,19.0000000
+length comps,F15_USA_GIILL,n_years,31.0000000
+length comps,F17_USA_Lonline_DP,n_years,18.0000000
+length comps,F18_USA_Lonline_SH,n_years,17.0000000
+length comps,F19_TAIW_LG,n_years,17.0000000
+length comps,F20_TAIW_SM,n_years, 9.0000000
+length comps,F8_JPN_LG_MESH_EARLY_1982,n_years, 2.0000000
+length comps,F1_MEX,pearson_rmse_ss3, 0.2449800
+length comps,F3_CHINA,pearson_rmse_ss3, 0.1088570
+length comps,F4_JPN_KK_SH,pearson_rmse_ss3, 0.2772818
+length comps,F5_JPN_KK_DP,pearson_rmse_ss3, 0.0989969
+length comps,F7_JPN_ENY_DP,pearson_rmse_ss3, 0.4207325
+length comps,F8_JPN_LG_MESH_EARLY,pearson_rmse_ss3, 0.1305026
+length comps,F9_JPN_LG_MESH_LATE,pearson_rmse_ss3, 0.1181820
+length comps,F14_NON_ISC,pearson_rmse_ss3, 0.1063322
+length comps,F15_USA_GIILL,pearson_rmse_ss3, 0.0880186
+length comps,F17_USA_Lonline_DP,pearson_rmse_ss3, 0.1271311
+length comps,F18_USA_Lonline_SH,pearson_rmse_ss3, 0.0612283
+length comps,F19_TAIW_LG,pearson_rmse_ss3, 0.1112643
+length comps,F20_TAIW_SM,pearson_rmse_ss3, 0.1792284
+length comps,F8_JPN_LG_MESH_EARLY_1982,pearson_rmse_ss3, 0.0382194
+length comps,F1_MEX,n_years_opal,15.0000000
+length comps,F3_CHINA,n_years_opal,26.0000000
+length comps,F4_JPN_KK_SH,n_years_opal,13.0000000
+length comps,F5_JPN_KK_DP,n_years_opal, 5.0000000
+length comps,F7_JPN_ENY_DP,n_years_opal,29.0000000
+length comps,F8_JPN_LG_MESH_EARLY,n_years_opal, 3.0000000
+length comps,F9_JPN_LG_MESH_LATE,n_years_opal,12.0000000
+length comps,F14_NON_ISC,n_years_opal,19.0000000
+length comps,F15_USA_GIILL,n_years_opal,31.0000000
+length comps,F17_USA_Lonline_DP,n_years_opal,18.0000000
+length comps,F18_USA_Lonline_SH,n_years_opal,17.0000000
+length comps,F19_TAIW_LG,n_years_opal,17.0000000
+length comps,F20_TAIW_SM,n_years_opal, 9.0000000
+length comps,F8_JPN_LG_MESH_EARLY_1982,n_years_opal, 2.0000000
+length comps,F1_MEX,pearson_rmse_o1_mid, 0.3891462
+length comps,F3_CHINA,pearson_rmse_o1_mid, 0.0695867
+length comps,F4_JPN_KK_SH,pearson_rmse_o1_mid, 0.4211909
+length comps,F5_JPN_KK_DP,pearson_rmse_o1_mid, 0.2381842
+length comps,F7_JPN_ENY_DP,pearson_rmse_o1_mid, 0.4707677
+length comps,F8_JPN_LG_MESH_EARLY,pearson_rmse_o1_mid, 0.1444665
+length comps,F9_JPN_LG_MESH_LATE,pearson_rmse_o1_mid, 0.2457624
+length comps,F14_NON_ISC,pearson_rmse_o1_mid, 0.0484063
+length comps,F15_USA_GIILL,pearson_rmse_o1_mid, 0.0796453
+length comps,F17_USA_Lonline_DP,pearson_rmse_o1_mid, 0.0483566
+length comps,F18_USA_Lonline_SH,pearson_rmse_o1_mid, 0.0653459
+length comps,F19_TAIW_LG,pearson_rmse_o1_mid, 0.1172409
+length comps,F20_TAIW_SM,pearson_rmse_o1_mid, 0.3835738
+length comps,F8_JPN_LG_MESH_EARLY_1982,pearson_rmse_o1_mid, 0.0519036
+length comps aggregated,F1_MEX,mean_obs,140.2092
+length comps aggregated,F3_CHINA,mean_obs,155.0630
+length comps aggregated,F4_JPN_KK_SH,mean_obs,147.9943
+length comps aggregated,F5_JPN_KK_DP,mean_obs,165.7022
+length comps aggregated,F7_JPN_ENY_DP,mean_obs,162.6650
+length comps aggregated,F8_JPN_LG_MESH_EARLY,mean_obs,114.7780
+length comps aggregated,F9_JPN_LG_MESH_LATE,mean_obs,129.6783
+length comps aggregated,F14_NON_ISC,mean_obs,152.4711
+length comps aggregated,F15_USA_GIILL,mean_obs,103.8158
+length comps aggregated,F17_USA_Lonline_DP,mean_obs,162.6369
+length comps aggregated,F18_USA_Lonline_SH,mean_obs,114.4824
+length comps aggregated,F19_TAIW_LG,mean_obs,184.3241
+length comps aggregated,F20_TAIW_SM,mean_obs,166.4325
+length comps aggregated,F8_JPN_LG_MESH_EARLY_1982,mean_obs,157.6288
+length comps aggregated,F1_MEX,mean_ss3,139.8884
+length comps aggregated,F3_CHINA,mean_ss3,155.5045
+length comps aggregated,F4_JPN_KK_SH,mean_ss3,147.9068
+length comps aggregated,F5_JPN_KK_DP,mean_ss3,165.7008
+length comps aggregated,F7_JPN_ENY_DP,mean_ss3,163.5079
+length comps aggregated,F8_JPN_LG_MESH_EARLY,mean_ss3,114.9756
+length comps aggregated,F9_JPN_LG_MESH_LATE,mean_ss3,129.6048
+length comps aggregated,F14_NON_ISC,mean_ss3,151.8214
+length comps aggregated,F15_USA_GIILL,mean_ss3,103.7856
+length comps aggregated,F17_USA_Lonline_DP,mean_ss3,165.4968
+length comps aggregated,F18_USA_Lonline_SH,mean_ss3,110.8551
+length comps aggregated,F19_TAIW_LG,mean_ss3,184.6315
+length comps aggregated,F20_TAIW_SM,mean_ss3,166.5999
+length comps aggregated,F8_JPN_LG_MESH_EARLY_1982,mean_ss3,156.8730
+length comps aggregated,F1_MEX,mean_o1_mid,135.5282
+length comps aggregated,F3_CHINA,mean_o1_mid,151.4190
+length comps aggregated,F4_JPN_KK_SH,mean_o1_mid,143.3959
+length comps aggregated,F5_JPN_KK_DP,mean_o1_mid,161.8127
+length comps aggregated,F7_JPN_ENY_DP,mean_o1_mid,155.4904
+length comps aggregated,F8_JPN_LG_MESH_EARLY,mean_o1_mid,113.2616
+length comps aggregated,F9_JPN_LG_MESH_LATE,mean_o1_mid,126.8858
+length comps aggregated,F14_NON_ISC,mean_o1_mid,146.9557
+length comps aggregated,F15_USA_GIILL,mean_o1_mid,102.3558
+length comps aggregated,F17_USA_Lonline_DP,mean_o1_mid,158.4165
+length comps aggregated,F18_USA_Lonline_SH,mean_o1_mid,109.0410
+length comps aggregated,F19_TAIW_LG,mean_o1_mid,173.9944
+length comps aggregated,F20_TAIW_SM,mean_o1_mid,163.6691
+length comps aggregated,F8_JPN_LG_MESH_EARLY_1982,mean_o1_mid,151.5302
+length comps aggregated,F1_MEX,sd_obs, 27.8668
+length comps aggregated,F3_CHINA,sd_obs, 30.1261
+length comps aggregated,F4_JPN_KK_SH,sd_obs, 28.1301
+length comps aggregated,F5_JPN_KK_DP,sd_obs, 18.3281
+length comps aggregated,F7_JPN_ENY_DP,sd_obs, 20.1528
+length comps aggregated,F8_JPN_LG_MESH_EARLY,sd_obs, 34.4522
+length comps aggregated,F9_JPN_LG_MESH_LATE,sd_obs, 19.5710
+length comps aggregated,F14_NON_ISC,sd_obs, 24.1300
+length comps aggregated,F15_USA_GIILL,sd_obs, 27.6079
+length comps aggregated,F17_USA_Lonline_DP,sd_obs, 26.3173
+length comps aggregated,F18_USA_Lonline_SH,sd_obs, 42.4446
+length comps aggregated,F19_TAIW_LG,sd_obs, 32.5165
+length comps aggregated,F20_TAIW_SM,sd_obs, 22.0575
+length comps aggregated,F8_JPN_LG_MESH_EARLY_1982,sd_obs, 27.7611
+length comps aggregated,F1_MEX,sd_ss3, 27.5504
+length comps aggregated,F3_CHINA,sd_ss3, 28.6212
+length comps aggregated,F4_JPN_KK_SH,sd_ss3, 28.0204
+length comps aggregated,F5_JPN_KK_DP,sd_ss3, 18.1155
+length comps aggregated,F7_JPN_ENY_DP,sd_ss3, 18.7764
+length comps aggregated,F8_JPN_LG_MESH_EARLY,sd_ss3, 34.3566
+length comps aggregated,F9_JPN_LG_MESH_LATE,sd_ss3, 19.3629
+length comps aggregated,F14_NON_ISC,sd_ss3, 23.1372
+length comps aggregated,F15_USA_GIILL,sd_ss3, 27.2743
+length comps aggregated,F17_USA_Lonline_DP,sd_ss3, 23.0529
+length comps aggregated,F18_USA_Lonline_SH,sd_ss3, 46.2942
+length comps aggregated,F19_TAIW_LG,sd_ss3, 32.1459
+length comps aggregated,F20_TAIW_SM,sd_ss3, 21.8240
+length comps aggregated,F8_JPN_LG_MESH_EARLY_1982,sd_ss3, 27.2457
+length comps aggregated,F1_MEX,sd_o1_mid, 41.8424
+length comps aggregated,F3_CHINA,sd_o1_mid, 55.9209
+length comps aggregated,F4_JPN_KK_SH,sd_o1_mid, 42.0974
+length comps aggregated,F5_JPN_KK_DP,sd_o1_mid, 37.8548
+length comps aggregated,F7_JPN_ENY_DP,sd_o1_mid, 38.4560
+length comps aggregated,F8_JPN_LG_MESH_EARLY,sd_o1_mid, 43.1682
+length comps aggregated,F9_JPN_LG_MESH_LATE,sd_o1_mid, 37.1313
+length comps aggregated,F14_NON_ISC,sd_o1_mid, 40.7199
+length comps aggregated,F15_USA_GIILL,sd_o1_mid, 38.4152
+length comps aggregated,F17_USA_Lonline_DP,sd_o1_mid, 40.4415
+length comps aggregated,F18_USA_Lonline_SH,sd_o1_mid, 49.8765
+length comps aggregated,F19_TAIW_LG,sd_o1_mid, 44.1018
+length comps aggregated,F20_TAIW_SM,sd_o1_mid, 39.5219
+length comps aggregated,F8_JPN_LG_MESH_EARLY_1982,sd_o1_mid, 42.4571
+"length comps aggregated, range over fleets","",mean_ss3_minus_obs_max_abs,  3.627
+"length comps aggregated, range over fleets","",mean_o1_mid_minus_obs_min,-10.330
+"length comps aggregated, range over fleets","",mean_o1_mid_minus_obs_max, -1.460
+"length comps aggregated, range over fleets","",sd_ratio_ss3_to_obs_min,  0.876
+"length comps aggregated, range over fleets","",sd_ratio_ss3_to_obs_max,  1.091
+"length comps aggregated, range over fleets","",sd_ratio_o1_mid_to_obs_min,  1.175
+"length comps aggregated, range over fleets","",sd_ratio_o1_mid_to_obs_max,  2.065
+selectivity O2 vs SS3 B2e,F1_MEX,max_abs_diff,  0.999999
+selectivity O2 vs SS3 B2e,F3_CHINA,max_abs_diff,  0.999985
+selectivity O2 vs SS3 B2e,F4_JPN_KK_SH,max_abs_diff,  0.999973
+selectivity O2 vs SS3 B2e,F5_JPN_KK_DP,max_abs_diff,  0.999786
+selectivity O2 vs SS3 B2e,F7_JPN_ENY_DP,max_abs_diff,  0.992128
+selectivity O2 vs SS3 B2e,F8_JPN_LG_MESH_EARLY,max_abs_diff,  0.999999
+selectivity O2 vs SS3 B2e,F9_JPN_LG_MESH_LATE,max_abs_diff,  0.997746
+selectivity O2 vs SS3 B2e,F14_NON_ISC,max_abs_diff,  1.000000
+selectivity O2 vs SS3 B2e,F15_USA_GIILL,max_abs_diff,  0.988096
+selectivity O2 vs SS3 B2e,F17_USA_Lonline_DP,max_abs_diff,  1.000000
+selectivity O2 vs SS3 B2e,F18_USA_Lonline_SH,max_abs_diff,  0.859526
+selectivity O2 vs SS3 B2e,F19_TAIW_LG,max_abs_diff,  0.874737
+selectivity O2 vs SS3 B2e,F20_TAIW_SM,max_abs_diff,  0.997564
+selectivity O2 vs SS3 B2e,F8_JPN_LG_MESH_EARLY_1982,max_abs_diff,  1.000000
+selectivity O2 vs SS3 B2e,F1_MEX,peak_ss3,152.500000
+selectivity O2 vs SS3 B2e,F3_CHINA,peak_ss3,167.500000
+selectivity O2 vs SS3 B2e,F4_JPN_KK_SH,peak_ss3,147.500000
+selectivity O2 vs SS3 B2e,F5_JPN_KK_DP,peak_ss3,172.500000
+selectivity O2 vs SS3 B2e,F7_JPN_ENY_DP,peak_ss3,167.500000
+selectivity O2 vs SS3 B2e,F8_JPN_LG_MESH_EARLY,peak_ss3,107.500000
+selectivity O2 vs SS3 B2e,F9_JPN_LG_MESH_LATE,peak_ss3,132.500000
+selectivity O2 vs SS3 B2e,F14_NON_ISC,peak_ss3,162.500000
+selectivity O2 vs SS3 B2e,F15_USA_GIILL,peak_ss3,102.500000
+selectivity O2 vs SS3 B2e,F17_USA_Lonline_DP,peak_ss3,157.500000
+selectivity O2 vs SS3 B2e,F18_USA_Lonline_SH,peak_ss3, 67.500000
+selectivity O2 vs SS3 B2e,F19_TAIW_LG,peak_ss3,172.500000
+selectivity O2 vs SS3 B2e,F20_TAIW_SM,peak_ss3,172.500000
+selectivity O2 vs SS3 B2e,F8_JPN_LG_MESH_EARLY_1982,peak_ss3,187.500000
+selectivity O2 vs SS3 B2e,F1_MEX,peak_opal,142.500000
+selectivity O2 vs SS3 B2e,F3_CHINA,peak_opal,162.500000
+selectivity O2 vs SS3 B2e,F4_JPN_KK_SH,peak_opal,152.500000
+selectivity O2 vs SS3 B2e,F5_JPN_KK_DP,peak_opal,172.500000
+selectivity O2 vs SS3 B2e,F7_JPN_ENY_DP,peak_opal,167.500000
+selectivity O2 vs SS3 B2e,F8_JPN_LG_MESH_EARLY,peak_opal,112.500000
+selectivity O2 vs SS3 B2e,F9_JPN_LG_MESH_LATE,peak_opal,132.500000
+selectivity O2 vs SS3 B2e,F14_NON_ISC,peak_opal,157.500000
+selectivity O2 vs SS3 B2e,F15_USA_GIILL,peak_opal,107.500000
+selectivity O2 vs SS3 B2e,F17_USA_Lonline_DP,peak_opal,172.500000
+selectivity O2 vs SS3 B2e,F18_USA_Lonline_SH,peak_opal, 82.500000
+selectivity O2 vs SS3 B2e,F19_TAIW_LG,peak_opal,182.500000
+selectivity O2 vs SS3 B2e,F20_TAIW_SM,peak_opal,172.500000
+selectivity O2 vs SS3 B2e,F8_JPN_LG_MESH_EARLY_1982,peak_opal,157.500000
