@@ -24,12 +24,13 @@ website:
         href: assets/about.qmd
       - text: "Development"
         href: assets/development.qmd
-      - text: "WCPFC docs"
+      - text: "Documentation"
         menu:
+          - text: "WCPFC"
           - text: "SC22"
             href: assets/sc22.html
-      - text: "ISC docs"
-        menu:
+          - text: "---"
+          - text: "ISC"
           - text: "SHARKWG 2027 data prep"
             href: assets/sharkwg-2027.html
       - text: "Vignettes"
