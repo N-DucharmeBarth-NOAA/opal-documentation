@@ -404,4 +404,8 @@
   background-image: url('../images/io-yft.png');
 }
 
+.g-col-1:nth-child(5) .quarto-grid-item {
+  background-image: url('../images/isc-sharkwg-bsh.jpg');
+}
+
 

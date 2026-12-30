@@ -36,6 +36,11 @@ listing:
           description: >
             Vignette which compares an `opal` model of simulated Indian Ocean yellowfin tuna with Stock Synthesis and the operating-model truth.
           display-order: 4
+        - path: assets/isc-sharkwg-wp-2027.html
+          title: "ISC SHARKWG working paper"
+          description: >
+            Working paper for the ISC Shark Working Group on developing an opal model in parallel with Stock Synthesis for the 2027 North Pacific blue shark assessment.
+          display-order: 5
     sort: "display-order"
 
 header-includes: >

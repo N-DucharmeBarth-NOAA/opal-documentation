@@ -1,0 +1,66 @@
+source,model,quantity,value
+bridge$summary,00-s6-base,nll,32.2958
+bridge$summary,01-single-sex,nll,9.42018
+bridge$summary,02a-f18-dblnorm,nll,9.59736
+bridge$summary,02b-f8-split,nll,9.54499
+bridge$summary,02c-no-f19-devs,nll,10.7706
+bridge$summary,02d-no-regime,nll,10.7676
+bridge$summary,02e-no-f-ballpark,nll,9.15656
+bridge$summary,00-s6-base,ssb0,243875
+bridge$summary,01-single-sex,ssb0,274705
+bridge$summary,02a-f18-dblnorm,ssb0,274690
+bridge$summary,02b-f8-split,ssb0,274765
+bridge$summary,02c-no-f19-devs,ssb0,277354
+bridge$summary,02d-no-regime,ssb0,277490
+bridge$summary,02e-no-f-ballpark,ssb0,349989
+bridge$summary,00-s6-base,depletion_2020,0.563918
+bridge$summary,01-single-sex,depletion_2020,0.255229
+bridge$summary,02a-f18-dblnorm,depletion_2020,0.255676
+bridge$summary,02b-f8-split,depletion_2020,0.25525
+bridge$summary,02c-no-f19-devs,depletion_2020,0.277152
+bridge$summary,02d-no-regime,depletion_2020,0.276472
+bridge$summary,02e-no-f-ballpark,depletion_2020,0.535539
+bridge$summary,00-s6-base,n_par,194
+bridge$summary,01-single-sex,n_par,127
+bridge$summary,02a-f18-dblnorm,n_par,124
+bridge$summary,02b-f8-split,n_par,127
+bridge$summary,02c-no-f19-devs,n_par,110
+bridge$summary,02d-no-regime,n_par,109
+bridge$summary,02e-no-f-ballpark,n_par,109
+opal_cache$summary,SS3 B2e,B0,349989
+opal_cache$summary,O0,B0,349989
+opal_cache$summary,O1,B0,3584912846.13159
+opal_cache$summary,O2,B0,545880.044250786
+opal_cache$summary,O1-noLF,B0,336369.029113883
+opal_cache$summary,O1-mid,B0,319521.638319179
+opal_cache$summary,SS3 B2e,depletion_2020,0.535539688390207
+opal_cache$summary,O0,depletion_2020,0.56551722085831
+opal_cache$summary,O1,depletion_2020,1.03167203691147
+opal_cache$summary,O2,depletion_2020,0.767739294439542
+opal_cache$summary,O1-noLF,depletion_2020,0.533792104088973
+opal_cache$summary,O1-mid,depletion_2020,0.549409761406027
+opal_cache$summary,SS3 B2e,n_par,109
+opal_cache$summary,O0,n_par,0
+opal_cache$summary,O1,n_par,64
+opal_cache$summary,O2,n_par,108
+opal_cache$summary,O1-noLF,n_par,64
+opal_cache$summary,O1-mid,n_par,64
+opal_cache$summary,SS3 B2e,max_gradient,
+opal_cache$summary,O0,max_gradient,
+opal_cache$summary,O1,max_gradient,0.00155426153178251
+opal_cache$summary,O2,max_gradient,0.0241087733239258
+opal_cache$summary,O1-noLF,max_gradient,7.37277652330118e-11
+opal_cache$summary,O1-mid,max_gradient,7.28021863775976e-09
+opal_cache$summary,SS3 B2e,check_passes,
+opal_cache$summary,O0,check_passes,
+opal_cache$summary,O1,check_passes,0
+opal_cache$summary,O2,check_passes,0
+opal_cache$summary,O1-noLF,check_passes,1
+opal_cache$summary,O1-mid,check_passes,1
+opal_cache$bridge,O0,rel_diff_ssb_first_year,0.0128960698147895
+opal_cache$bridge,O0,rel_diff_ssb_max_abs,0.173133830187382
+opal_cache$bridge,O0,year_of_max_abs,1993
+opal_cache$o2_multistart,O2,n_starts,9
+opal_cache$o2_multistart,O2,n_distinct_objectives,6
+opal_cache$checks,conversion,n_checks,38
+opal_cache$checks,conversion,n_checks_pass,38
